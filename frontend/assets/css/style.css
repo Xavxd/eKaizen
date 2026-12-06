@@ -13,6 +13,7 @@
 
 html{
     overscroll-behavior-y: none;
+    scroll-behavior: smooth;
 }
 
 h1{
@@ -249,6 +250,358 @@ body{
     font-size: 1.5rem;
 }
 
+/*proposal section*/
+.proposal{
+    width: 100%;
+    min-height: 100vh;
+    padding: 5rem 2rem;
+    background-color: rgba(12, 16, 18, 0.9);
+}
+
+.proposal_container{
+    width: min(100%, 900px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.proposal_header{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75em;
+}
+
+.proposal_heading{
+    display: flex;
+    align-items: center;
+    gap: 1em;
+}
+
+.proposal_tagline{
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+    padding-left: calc(20px + 1em); /* lines up with the title, past the bullet */
+}
+
+.proposal_block .proposal_highlight{
+    color: var(--shineGreen-color);
+    font-weight: 600;
+}
+
+.proposal_title{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.proposal_block{
+    border-left: 3px solid var(--shineGreen-color);
+    padding-left: 1.5rem;
+}
+
+.proposal_block h3{
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.75em;
+}
+
+.proposal_block p,
+.proposal_list li{
+    color: rgba(255, 255, 255, 0.85);
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.proposal_block p + p{
+    margin-top: 1em;
+}
+
+.proposal_list{
+    margin: 1em 0;
+    padding-left: 1.5rem;
+}
+
+.proposal_list li::marker{
+    color: var(--shineGreen-color);
+}
+
+.proposal_footer{
+    display: flex;
+    justify-content: center;
+    padding-top: 1rem;
+}
+
+.btn_back{
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.3rem;
+    color: black;
+    cursor: pointer;
+}
+
+/*scroll reveal (class added by main.js)*/
+.reveal{
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.is-visible{
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    .reveal{ transition: none; }
+}
+
+/*login modal*/
+.login_modal{
+    margin: auto;
+    width: min(92vw, 420px);
+    padding: 0;
+    border: 2px solid var(--shineGreen-color);
+    border-radius: 12px;
+    background-color: #0c1012;
+    color: white;
+}
+
+.login_modal[open]{
+    animation: modalIn 0.25s ease-out;
+}
+
+.login_modal::backdrop{
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+@keyframes modalIn{
+    from{ opacity: 0; transform: translateY(20px) scale(0.97); }
+    to{ opacity: 1; transform: none; }
+}
+
+.login_form{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.75rem;
+}
+
+.login_top{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.login_title{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.5rem;
+}
+
+.login_close{
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 0.25em 0.5em;
+}
+
+.login_close:hover{
+    color: var(--shineGreen-color);
+}
+
+.login_label{
+    color: rgba(255, 255, 255, 0.85);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+}
+
+.login_input{
+    width: 100%;
+    padding: 0.8em 1em;
+    border: 2px solid var(--darkGreen-color);
+    border-radius: 6px;
+    background-color: black;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+}
+
+.login_input:focus{
+    outline: none;
+    border-color: var(--shineGreen-color);
+}
+
+.login_password{
+    position: relative;
+}
+
+.login_password .login_input{
+    padding-right: 4.5em;
+}
+
+.login_toggle{
+    position: absolute;
+    top: 50%;
+    right: 0.6em;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.login_message{
+    min-height: 1.4em;
+    color: #ff6b6b;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+}
+
+.login_message.is-ok{
+    color: var(--shineGreen-color);
+}
+
+.btn_login{
+    width: 100%;
+    color: black;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+/*register page*/
+.register_page{
+    height: auto;
+    min-height: 100vh;
+}
+
+.register_main{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3rem 1.25rem;
+}
+
+.register_card{
+    width: min(100%, 560px);
+    padding: 2rem;
+    border: 2px solid var(--shineGreen-color);
+    border-radius: 12px;
+    background-color: rgba(12, 16, 18, 0.92);
+}
+
+.register_title{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+}
+
+.register_subtitle{
+    color: rgba(255, 255, 255, 0.75);
+    font-family: 'Poppins', sans-serif;
+    margin: 0.5rem 0 1.5rem;
+}
+
+.register_tabs{
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(0, 255, 178, 0.25);
+}
+
+.register_tab{
+    flex: 1;
+    padding: 0.8em 1em;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: rgba(255, 255, 255, 0.7);
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color 0.2s ease-in-out;
+}
+
+.register_tab:hover{
+    color: white;
+}
+
+.register_tab.is-active{
+    color: var(--shineGreen-color);
+    border-bottom-color: var(--shineGreen-color);
+}
+
+.register_form{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+/* normalize.css loads after this file, so [hidden] needs its own rule here */
+.register_form[hidden]{
+    display: none;
+}
+
+.register_row{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.register_row > div,
+.register_extra{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+select.login_input{
+    cursor: pointer;
+}
+
+.register_check{
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6em;
+    margin-top: 0.5rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+}
+
+.register_check input{
+    margin-top: 0.3em;
+    accent-color: var(--shineGreen-color);
+}
+
+.register_note{
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 480px){
+    .register_card{
+        padding: 1.25rem;
+    }
+
+    .register_row{
+        grid-template-columns: 1fr;
+    }
+}
 
 /*footer section*/
 .footer{
@@ -304,4 +657,157 @@ body{
     }
 }
 
-/*Responsive Design...*/
+/*Responsive Design*/
+
+/* Small desktops / laptops */
+@media (max-width: 1200px){
+    .title_main_container{
+        min-width: 0;          /* the 1100px minimum breaks anything narrower */
+        padding: 0 2em;
+    }
+
+    .main_title{
+        font-size: clamp(3rem, 7vw, 5rem);
+        padding: 0 0 0.8em 0;
+    }
+
+    .aside_content{
+        padding-left: 0;
+    }
+}
+
+/* Tablets */
+@media (max-width: 900px){
+    .main{
+        padding: 2em 0;
+    }
+
+    .main_content{
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2rem;
+    }
+
+    .aside_intro{
+        width: 100%;
+    }
+
+    .counter_container{
+        width: 100%;
+        height: auto;
+    }
+
+    .counter_title{
+        font-size: 1.6rem;
+    }
+
+    .proposal{
+        padding: 4rem 1.5rem;
+    }
+}
+
+/* Large phones */
+@media (max-width: 768px){
+    .hero{
+        height: auto;
+        padding: 1em;
+    }
+
+    .herocontainer{
+        flex-direction: column;
+        height: auto;
+        gap: 0.5em;
+        padding: 0;
+    }
+
+    .hero_navbar{
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-link{
+        font-size: 1rem;
+    }
+
+    .title_main_container{
+        padding: 0 1.25em;
+    }
+
+    .main_content{
+        padding-left: 1.25em;
+        padding-right: 1.25em;
+    }
+}
+
+/* Phones */
+@media (max-width: 480px){
+    .hero_title{
+        font-size: 1.6rem;
+    }
+
+    .main_title{
+        font-size: clamp(2.2rem, 11vw, 3rem);
+    }
+
+    .bullet{
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }
+
+    .main_text{
+        font-size: 1rem;
+    }
+
+    .asside_bottom{
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1em;
+    }
+
+    .btn_main{
+        padding: 0.8em 1.4em;
+    }
+
+    .btn_main_link,
+    .reward_link,
+    .btn_back{
+        font-size: 1.1rem;
+    }
+
+    .counter_container{
+        padding: 0.8em;
+    }
+
+    .counter_title{
+        font-size: 1.2rem;
+    }
+
+    .digit{
+        width: 2.2em;
+        height: 2.2em;
+        font-size: 1.2rem;
+    }
+
+    .proposal{
+        padding: 3rem 1.25rem;
+    }
+
+    .proposal_container{
+        gap: 2rem;
+    }
+
+    .proposal_block{
+        padding-left: 1rem;
+    }
+
+    .proposal_block h3{
+        font-size: 1.25rem;
+    }
+
+    .proposal_block p,
+    .proposal_list li{
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+}

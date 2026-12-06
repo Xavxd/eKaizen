@@ -6,15 +6,41 @@
     <!-- links to the style sheet and script -->
     <link rel="stylesheet" href="assets/css/style.css" />
     <link rel="stylesheet" href="assets/css/normalize.css" />
+    <script src="assets/js/main.js" defer></script>
     <title>eKaizen</title>
   </head>
+
+  <dialog class="login_modal" id="loginModal" aria-labelledby="loginTitle">
+  <form class="login_form" id="loginForm" novalidate>
+    <div class="login_top">
+      <h2 class="login_title" id="loginTitle">Log in to <span class="keyword">eKaizen</span></h2>
+      <button class="login_close" id="closeLogin" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <label class="login_label" for="loginEmail">Gmail</label>
+    <input class="login_input" id="loginEmail" name="email" type="email"
+           placeholder="you@gmail.com" autocomplete="email" required />
+
+    <label class="login_label" for="loginPassword">Password</label>
+    <div class="login_password">
+      <input class="login_input" id="loginPassword" name="password" type="password"
+             placeholder="Minimum 8 characters" autocomplete="current-password" required />
+      <button class="login_toggle" id="togglePassword" type="button">Show</button>
+    </div>
+
+    <p class="login_message" id="loginMessage" role="alert" aria-live="polite"></p>
+
+    <button class="btn_main btn_login" type="submit">Log in</button>
+  </form>
+</dialog>
+
   <body>
     <header class="hero">
       <div class="herocontainer">
         <h1 class="hero_title">eKaizen</h1>
 
         <nav class="hero_navbar">
-          <a class="nav-link" class="linkHover" href="#">Our Mission</a>
+          <a class="nav-link" id="openLogin" href="#">Log in</a>
           <a class="nav-link" class="linkHover" href="#">First Steps</a>
           <a class="nav-link" class="linkHover" href="#">Rewards</a>
         </nav>
@@ -42,12 +68,14 @@
             </div>
 
             <div class="asside_bottom">
-              <button class="btn_main">
-                <a href="#" class="btn_main_link">Be part of the change</a>
-              </button>
-              <a href="#" class="reward_link">
-                start your journey <span class="reward_arrow" aria-hidden="true">→</span>
-              </a>
+
+              <button class="btn_main" id="openProposal" type="button">
+  <a href="#proposal" class="btn_main_link">How can you help?</a>
+</button>
+
+              <a href="register.html" class="reward_link">
+  start your journey <span class="reward_arrow" aria-hidden="true">→</span>
+</a>
             </div>
           </div>
 
@@ -61,12 +89,116 @@
               <span class="digit" id="digit1">0</span>
               <span class="digit" id="digit2">0</span>
               <span class="digit" id="digit3">0</span>
-              <span class="digit" id="digit3">0</span>
+              <span class="digit" id="digit4">0</span>
             </div>
           </div>
         </div>
       </div>
     </main>
+
+    <section class="proposal" id="proposal" lang="es">
+  <div class="proposal_container">
+    <header class="proposal_header">
+      <div class="proposal_heading">
+        <span class="bullet"></span>
+        <h2 class="proposal_title">KAIZEN</h2>
+      </div>
+      <p class="proposal_tagline">Tus acciones sostenibles tienen valor. Haz que cuenten.</p>
+    </header>
+
+    <article class="proposal_block">
+      <p>
+        ¿Y si cada vez que reciclaras, utilizaras el transporte público o participaras en una
+        iniciativa ambiental pudieras obtener beneficios a cambio?
+      </p>
+      <p class="proposal_highlight">Con Kaizen, ahora es posible.</p>
+      <p>
+        Kaizen es una plataforma digital que transforma tus acciones sostenibles en recompensas que
+        puedes aprovechar en diferentes servicios. Nuestro objetivo es sencillo: ayudarte a generar
+        un impacto positivo en el medio ambiente mientras obtienes beneficios por los hábitos que
+        contribuyen a construir un futuro más sostenible.
+      </p>
+    </article>
+
+    <article class="proposal_block">
+      <h3>Convierte tus acciones en recompensas</h3>
+      <p>
+        Cada pequeña acción cuenta. Al reciclar botellas, latas y otros materiales, utilizar el
+        transporte público o participar en campañas ambientales, podrás acumular EcoPoints, un
+        sistema de puntos diseñado para reconocer y recompensar tu compromiso con el medio ambiente.
+      </p>
+      <p>
+        Tus esfuerzos no pasarán desapercibidos. Las organizaciones, empresas y comercios
+        participantes podrán ofrecerte beneficios por tus actividades sostenibles, permitiéndote
+        aprovechar tus puntos dentro de un ecosistema de servicios conectados.
+      </p>
+    </article>
+
+    <article class="proposal_block">
+      <h3>Todo lo que necesitas, en una sola identidad digital</h3>
+      <p>
+        Olvídate de depender de múltiples tarjetas físicas para gestionar tus servicios y
+        recompensas.
+      </p>
+      <p>
+        Con Kaizen, tu cuenta digital centraliza tu identidad, tus puntos, tu historial de
+        actividades y los servicios asociados. Todo estará disponible desde una misma plataforma.
+      </p>
+      <p>
+        Además, gracias a EcoCard, podrás acceder a una experiencia de movilidad más inteligente.
+        Gestiona tus servicios de transporte mediante una tarjeta digital vinculada a tu cuenta y
+        recibe incentivos por utilizar medios de transporte sostenibles.
+      </p>
+      <p>
+        ¿Perdiste tu tarjeta o cambiaste de dispositivo? No tienes que empezar desde cero. Tu saldo,
+        tus EcoPoints y tu historial permanecerán asociados a tu cuenta, permitiéndote recuperar el
+        acceso a tus recursos digitales.
+      </p>
+    </article>
+
+    <article class="proposal_block">
+      <h3>Más beneficios, más oportunidades</h3>
+      <p>
+        Kaizen conecta diferentes organizaciones y servicios para que tus recompensas no estén
+        limitadas a una sola aplicación.
+      </p>
+      <p>
+        Esto significa que, conforme más empresas, municipios, comercios y organizaciones se
+        incorporen al ecosistema, tendrás nuevas oportunidades para obtener y aprovechar tus
+        beneficios.
+      </p>
+      <p>
+        Imagina reciclar una botella y recibir puntos, utilizar el transporte público y acumular
+        recompensas adicionales, y posteriormente aprovechar esos beneficios en servicios o
+        establecimientos participantes.
+      </p>
+      <p class="proposal_highlight">Todo desde una misma identidad digital.</p>
+    </article>
+
+    <article class="proposal_block">
+      <h3>Sé parte del cambio</h3>
+      <p>
+        Kaizen no busca simplemente recompensarte por reciclar. Busca transformar la manera en que
+        interactuamos con nuestro entorno, haciendo que las decisiones sostenibles sean más
+        accesibles, atractivas y beneficiosas para todos.
+      </p>
+      <p>
+        Al registrarte, estarás dando el primer paso hacia una comunidad donde tus acciones tienen
+        reconocimiento, tus beneficios están centralizados y tu participación contribuye a un
+        impacto ambiental positivo.
+      </p>
+      <p class="proposal_highlight">
+        Kaizen. Cada acción cuenta. Cada esfuerzo recompensa. Construyamos un futuro sostenible
+        juntos.
+      </p>
+    </article>
+
+    <div class="proposal_footer">
+      <button class="btn_main btn_back" id="backToTop" type="button">↑ Back to top</button>
+    </div>
+  </div>
+</section>
+
 
     <footer class="footer">
       <div class="footer_inner">

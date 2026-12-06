@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/normalize.css" />
+    <script src="assets/js/register.js" defer></script>
+    <title>eKaizen | Start your journey</title>
+  </head>
+  <body class="register_page">
+    <header class="hero">
+      <div class="herocontainer">
+        <h1 class="hero_title">eKaizen</h1>
+        <nav class="hero_navbar">
+          <a class="nav-link" href="index.html">← Back to home</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="register_main">
+      <div class="register_card">
+        <h2 class="register_title">Start your <span class="keyword">journey</span></h2>
+        <p class="register_subtitle">Choose how you want to join eKaizen.</p>
+
+        <div class="register_tabs" role="tablist">
+          <button class="register_tab is-active" id="tabUser" type="button" role="tab"
+                  aria-selected="true" aria-controls="formUser">I'm a person</button>
+          <button class="register_tab" id="tabOrg" type="button" role="tab"
+                  aria-selected="false" aria-controls="formOrg">I'm an organization</button>
+        </div>
+
+        <!-- FORM 1: person (USUARIO) -->
+        <form class="register_form" id="formUser" role="tabpanel" aria-labelledby="tabUser" novalidate>
+          <div class="register_row">
+            <div>
+              <label class="login_label" for="regNombre">First name</label>
+              <input class="login_input" id="regNombre" name="nombre" type="text"
+                     maxlength="100" autocomplete="given-name" required />
+            </div>
+            <div>
+              <label class="login_label" for="regApellidos">Last name</label>
+              <input class="login_input" id="regApellidos" name="apellidos" type="text"
+                     maxlength="150" autocomplete="family-name" required />
+            </div>
+          </div>
+
+          <label class="login_label" for="regEmail">Email</label>
+          <input class="login_input" id="regEmail" name="email" type="email"
+                 maxlength="255" placeholder="you@gmail.com" autocomplete="email" required />
+
+          <label class="login_label" for="regTelefono">Phone (optional)</label>
+          <input class="login_input" id="regTelefono" name="telefono" type="tel"
+                 maxlength="20" autocomplete="tel" />
+
+          <label class="login_label" for="regPassword">Password</label>
+          <div class="login_password">
+            <input class="login_input" id="regPassword" name="password" type="password"
+                   placeholder="Minimum 8 characters" autocomplete="new-password" required />
+            <button class="login_toggle" id="toggleRegPassword" type="button">Show</button>
+          </div>
+
+          <label class="login_label" for="regConfirm">Confirm password</label>
+          <input class="login_input" id="regConfirm" name="confirm" type="password"
+                 autocomplete="new-password" required />
+
+          <label class="register_check">
+            <input type="checkbox" name="terms" />
+            <span>I accept the Terms of Service and the Privacy Policy.</span>
+          </label>
+
+          <p class="login_message" id="userMessage" role="alert" aria-live="polite"></p>
+          <button class="btn_main btn_login" type="submit">Create account</button>
+        </form>
+
+        <!-- FORM 2: organization (ORGANIZACION + subtype) -->
+        <form class="register_form" id="formOrg" role="tabpanel" aria-labelledby="tabOrg" hidden novalidate>
+          <label class="login_label" for="orgNombre">Organization name</label>
+          <input class="login_input" id="orgNombre" name="nombre" type="text"
+                 maxlength="200" autocomplete="organization" required />
+
+          <label class="login_label" for="orgType">Organization type</label>
+          <select class="login_input" id="orgType" name="tipo" required>
+            <option value="">Select a type…</option>
+            <option value="MUNICIPIO">Municipality</option>
+            <option value="EMPRESA_RECICLAJE">Recycling company</option>
+            <option value="INSTITUCION_FINANCIERA">Financial institution</option>
+            <option value="EMPRESA_TRANSPORTE">Transport company</option>
+            <option value="COMERCIO">Business / shop</option>
+            <option value="ONG_UNIVERSIDAD">NGO / University</option>
+          </select>
+
+          <!-- extra fields for the chosen type are inserted here by register.js -->
+          <div class="register_extra" id="orgExtra"></div>
+
+          <label class="login_label" for="orgEmail">Contact email</label>
+          <input class="login_input" id="orgEmail" name="email" type="email"
+                 maxlength="255" autocomplete="email" required />
+
+          <p class="register_note">
+            Organizations connect through API credentials, so no password is needed here.
+          </p>
+
+          <p class="login_message" id="orgMessage" role="alert" aria-live="polite"></p>
+          <button class="btn_main btn_login" type="submit">Request access</button>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>
