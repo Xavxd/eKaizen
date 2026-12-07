@@ -49,7 +49,7 @@ document.getElementById('toggleRegPassword').addEventListener('click', (e) => {
   e.currentTarget.textContent = hidden ? 'Hide' : 'Show';
 });
 
-formUser.addEventListener('submit', (e) => {
+formUser.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = formUser.elements;
 
@@ -69,8 +69,27 @@ formUser.addEventListener('submit', (e) => {
     return setMessage(userMessage, 'You must accept the terms to continue.');
   }
 
-  // TODO: POST { nombre, apellidos, email, telefono, password } to the backend over HTTPS
-  setMessage(userMessage, 'Data is valid. The backend is not connected yet.', true);
+   const btn = formUser.querySelector('button[type="submit"]');
+  btn.disabled = true;
+
+  const { error } = await db.auth.signUp({
+    email: f.email.value.trim(),
+    password: f.password.value,
+    options: {
+      data: {
+        nombre: f.nombre.value.trim(),
+        apellidos: f.apellidos.value.trim(),
+        telefono: f.telefono.value.trim()
+      },
+      emailRedirectTo: new URL('index.html', location.href).href
+    }
+  });
+
+  btn.disabled = false;
+  if (error) return setMessage(userMessage, error.message);
+
+  formUser.reset();
+  setMessage(userMessage, 'Account created. Check your email to confirm it.', true);
 });
 
 // ---------- Organization form ----------
@@ -130,7 +149,7 @@ orgType.addEventListener('change', () => {
   });
 });
 
-formOrg.addEventListener('submit', (e) => {
+formOrg.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = formOrg.elements;
 
@@ -153,6 +172,26 @@ formOrg.addEventListener('submit', (e) => {
     }
   }
 
-  // TODO: POST the organization data to the backend over HTTPS
-  setMessage(orgMessage, 'Data is valid. The backend is not connected yet.', true);
+    const detalles = {};
+  orgExtra.querySelectorAll('input').forEach((input) => {
+    const v = input.value.trim();
+    if (v !== '') detalles[input.name] = input.type === 'number' ? Number(v) : v;
+  });
+
+  const btn = formOrg.querySelector('button[type="submit"]');
+  btn.disabled = true;
+
+  const { error } = await db.rpc('solicitar_organizacion', {
+    p_nombre: f.nombre.value.trim(),
+    p_tipo: orgType.value,
+    p_email: f.email.value.trim(),
+    p_detalles: detalles
+  });
+
+  btn.disabled = false;
+  if (error) return setMessage(orgMessage, error.message);
+
+  formOrg.reset();
+  orgExtra.replaceChildren();
+  setMessage(orgMessage, 'Request sent. We will contact you by email.', true);
 });

@@ -67,7 +67,7 @@ togglePassword.addEventListener('click', () => {
   togglePassword.textContent = hidden ? 'Hide' : 'Show';
 });
 
-loginForm.addEventListener('submit', (e) => {
+loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   loginMessage.classList.remove('is-ok');
 
@@ -83,7 +83,22 @@ loginForm.addEventListener('submit', (e) => {
     return;
   }
 
-  // TODO: send { email, password } to the backend (over HTTPS) when it exists
+   const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
+    loginMessage.textContent = error.message;
+    return;
+  }
   loginMessage.classList.add('is-ok');
-  loginMessage.textContent = 'Data is valid. The backend is not connected yet.';
+  loginMessage.textContent = 'Welcome back!';
+  setTimeout(() => loginModal.close(), 800);
 });
+
+(async () => {
+  const { data, error } = await db.rpc('contar_heroes');
+  if (error) return;
+  const digits = String(Math.min(Number(data), 9999)).padStart(4, '0');
+  ['digit1', 'digit2', 'digit3', 'digit4'].forEach((id, i) => {
+    document.getElementById(id).textContent = digits[i];
+  });
+  
+})();
