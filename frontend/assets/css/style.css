@@ -757,6 +757,25 @@ select.login_input{
     letter-spacing: 0.1em;
 }
 
+.qr_code{
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem auto;
+    background: white;
+    image-rendering: pixelated;
+}
+
+.qr_code[hidden]{
+    display: none;
+}
+
+.qr_note{
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+}
+
 .code_box.is-expired .code_value{
     color: rgba(255, 255, 255, 0.35);
     text-decoration: line-through;

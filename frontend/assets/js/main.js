@@ -83,29 +83,33 @@ loginForm.addEventListener('submit', async (e) => {
     return;
   }
 
-<<<<<<< HEAD
-  // TODO: real login against the backend (POST over HTTPS) that returns the user's data
-  Session.start({ type: 'user', name: email.split('@')[0], email });
-  window.location.href = 'dashboard.html';
-});
-=======
-   const { error } = await db.auth.signInWithPassword({ email, password });
-  if (error) {
-    loginMessage.textContent = error.message;
-    return;
+  const submitButton = loginForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+
+  try {
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) {
+      loginMessage.textContent = error.message;
+      return;
+    }
+
+    window.location.href = 'dashboard.html';
+  } catch (error) {
+    console.error('Login request failed.', error);
+    loginMessage.textContent = 'Unable to log in right now. Please try again.';
+  } finally {
+    submitButton.disabled = false;
   }
-  loginMessage.classList.add('is-ok');
-  loginMessage.textContent = 'Welcome back!';
-  setTimeout(() => loginModal.close(), 800);
 });
 
 (async () => {
   const { data, error } = await db.rpc('contar_heroes');
-  if (error) return;
+  if (error) {
+    console.error('Could not load the registered user count.', error);
+    return;
+  }
   const digits = String(Math.min(Number(data), 9999)).padStart(4, '0');
   ['digit1', 'digit2', 'digit3', 'digit4'].forEach((id, i) => {
     document.getElementById(id).textContent = digits[i];
   });
-  
 })();
->>>>>>> d4183ef25def7b7ebb6c688df5e6c11c3ac42b1f

@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="frontend/assets/css/style.css" />
     <link rel="stylesheet" href="frontend/assets/css/normalize.css" />
-    <script src="frontend/assets/js/session.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="frontend/assets/js/supabase-client.js" defer></script>
+    <script src="frontend/assets/js/vendor/qrcode-generator.js" defer></script>
     <script src="frontend/assets/js/dashboard.js" defer></script>
     <title>eKaizen | My dashboard</title>
   </head>
@@ -49,6 +51,10 @@
             <div class="code_box" id="codeBox" hidden>
               <p class="code_label" id="codeLabel"></p>
               <p class="code_value" id="codeValue"></p>
+              <canvas class="qr_code" id="recyclingQr" aria-label="Recycling activity QR code" hidden></canvas>
+              <p class="qr_note" id="qrNote" hidden>
+                Generated for your signed-in account; the QR itself is not stored or verified by the server.
+              </p>
               <p class="code_timer" id="codeTimer" role="timer"></p>
               <div class="code_actions">
                 <button class="btn_main btn_small" id="copyCode" type="button">Copy</button>

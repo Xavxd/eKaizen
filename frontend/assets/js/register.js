@@ -69,33 +69,36 @@ formUser.addEventListener('submit', async (e) => {
     return setMessage(userMessage, 'You must accept the terms to continue.');
   }
 
-<<<<<<< HEAD
-  // TODO: POST { nombre, apellidos, email, telefono, password } to the backend over HTTPS
-  Session.start({ type: 'user', name: f.nombre.value.trim(), email: f.email.value.trim() });
-  window.location.href = 'dashboard.html';
-=======
-   const btn = formUser.querySelector('button[type="submit"]');
-  btn.disabled = true;
+  const submitButton = formUser.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
 
-  const { error } = await db.auth.signUp({
-    email: f.email.value.trim(),
-    password: f.password.value,
-    options: {
-      data: {
-        nombre: f.nombre.value.trim(),
-        apellidos: f.apellidos.value.trim(),
-        telefono: f.telefono.value.trim()
+  try {
+    const { error } = await db.auth.signUp({
+      email: f.email.value.trim(),
+      password: f.password.value,
+      options: {
+        data: {
+          nombre: f.nombre.value.trim(),
+          apellidos: f.apellidos.value.trim(),
+          telefono: f.telefono.value.trim(),
+        },
+        emailRedirectTo: new URL('index.html', location.href).href,
       },
-      emailRedirectTo: new URL('index.html', location.href).href
+    });
+
+    if (error) {
+      setMessage(userMessage, error.message);
+      return;
     }
-  });
 
-  btn.disabled = false;
-  if (error) return setMessage(userMessage, error.message);
-
-  formUser.reset();
-  setMessage(userMessage, 'Account created. Check your email to confirm it.', true);
->>>>>>> d4183ef25def7b7ebb6c688df5e6c11c3ac42b1f
+    formUser.reset();
+    setMessage(userMessage, 'Account created. Check your email to confirm it.', true);
+  } catch (error) {
+    console.error('Account registration failed.', error);
+    setMessage(userMessage, 'Unable to create the account right now. Please try again.');
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 // ---------- Organization form ----------
@@ -178,7 +181,7 @@ formOrg.addEventListener('submit', async (e) => {
     }
   }
 
-    const detalles = {};
+  const detalles = {};
   orgExtra.querySelectorAll('input').forEach((input) => {
     const v = input.value.trim();
     if (v !== '') detalles[input.name] = input.type === 'number' ? Number(v) : v;
@@ -187,17 +190,26 @@ formOrg.addEventListener('submit', async (e) => {
   const btn = formOrg.querySelector('button[type="submit"]');
   btn.disabled = true;
 
-  const { error } = await db.rpc('solicitar_organizacion', {
-    p_nombre: f.nombre.value.trim(),
-    p_tipo: orgType.value,
-    p_email: f.email.value.trim(),
-    p_detalles: detalles
-  });
+  try {
+    const { error } = await db.rpc('solicitar_organizacion', {
+      p_nombre: f.nombre.value.trim(),
+      p_tipo: orgType.value,
+      p_email: f.email.value.trim(),
+      p_detalles: detalles,
+    });
 
-  btn.disabled = false;
-  if (error) return setMessage(orgMessage, error.message);
+    if (error) {
+      setMessage(orgMessage, error.message);
+      return;
+    }
 
-  formOrg.reset();
-  orgExtra.replaceChildren();
-  setMessage(orgMessage, 'Request sent. We will contact you by email.', true);
+    formOrg.reset();
+    orgExtra.replaceChildren();
+    setMessage(orgMessage, 'Request sent. We will contact you by email.', true);
+  } catch (error) {
+    console.error('Organization request failed.', error);
+    setMessage(orgMessage, 'Unable to send the request right now. Please try again.');
+  } finally {
+    btn.disabled = false;
+  }
 });
