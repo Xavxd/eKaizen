@@ -883,6 +883,22 @@ select.login_input{
     margin-top: 0.5rem;
 }
 
+.reward_redemption_partner{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+}
+
+.reward_history{
+    margin-top: 1.5rem;
+}
+
+.reward_history_title{
+    margin-bottom: 0.75rem;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.05rem;
+}
+
 @media (max-width: 900px){
     .dash_grid{
         grid-template-columns: 1fr;
@@ -890,6 +906,292 @@ select.login_input{
 
     .dash_main{
         padding: 2rem 1.25rem 3rem;
+    }
+}
+
+.organization_dashboard .org_main{
+    width: min(100%, 1280px);
+}
+
+.org_user,
+.org_heading,
+.org_form_actions,
+.org_scanner_actions{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.org_identity{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.15rem;
+}
+
+.org_identity_name{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}
+
+.org_identity_type,
+.org_eyebrow,
+.org_metric_label,
+.org_profile_type{
+    color: rgba(255, 255, 255, 0.65);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+}
+
+.org_heading{
+    margin-bottom: 1.5rem;
+}
+
+.org_eyebrow{
+    margin-bottom: 0.3rem;
+    color: var(--shineGreen-color);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.org_heading .dash_welcome{
+    margin: 0;
+}
+
+.org_role_badge{
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--shineGreen-color);
+    border-radius: 999px;
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    text-transform: capitalize;
+}
+
+.org_tabs{
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.6rem;
+    overflow-x: auto;
+    border-bottom: 1px solid rgba(0, 255, 178, 0.25);
+}
+
+.org_tab{
+    flex: 0 0 auto;
+    padding: 0.7rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+.org_tab:hover,
+.org_tab.is-active{
+    border-color: var(--shineGreen-color);
+    color: var(--shineGreen-color);
+}
+
+.org_panel[hidden]{
+    display: none;
+}
+
+.org_metrics{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.org_metric{
+    min-height: 125px;
+}
+
+.org_metric_label{
+    margin-bottom: 0.7rem;
+}
+
+.org_metric_value{
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.org_card{
+    margin-bottom: 1.5rem;
+}
+
+.org_table_wrap{
+    overflow-x: auto;
+}
+
+.org_table{
+    width: 100%;
+    border-collapse: collapse;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    text-align: left;
+}
+
+.org_table th,
+.org_table td{
+    padding: 0.8rem;
+    border-bottom: 1px solid rgba(0, 255, 178, 0.18);
+}
+
+.org_table th{
+    color: var(--shineGreen-color);
+    font-weight: 600;
+}
+
+.org_form{
+    margin: 1rem 0 1.5rem;
+}
+
+.org_form_grid{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+}
+
+.org_textarea{
+    min-height: 5rem;
+    resize: vertical;
+}
+
+.org_form_actions{
+    justify-content: flex-start;
+    margin-top: 1rem;
+}
+
+.org_inline_form{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem;
+}
+
+.org_inline_form > div{
+    min-width: 0;
+}
+
+.org_checkbox{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+    color: rgba(255, 255, 255, 0.75);
+    font-family: 'Poppins', sans-serif;
+}
+
+.org_status{
+    min-height: 1.4em;
+    margin-top: 0.75rem;
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+}
+
+.org_status.is-error{
+    color: #ff6b6b;
+}
+
+.org_item_list{
+    display: grid;
+    gap: 0.8rem;
+}
+
+.org_item{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid rgba(0, 255, 178, 0.35);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.org_item_main{
+    min-width: 0;
+}
+
+.org_item_title{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.05rem;
+}
+
+.org_item_meta{
+    margin-top: 0.25rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.org_item_actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.org_scanner_video{
+    display: block;
+    width: min(100%, 560px);
+    margin: 1rem auto;
+    border: 2px solid var(--shineGreen-color);
+    border-radius: 10px;
+}
+
+.org_scanner_video[hidden]{
+    display: none;
+}
+
+.org_verify_form{
+    margin-top: 1.5rem;
+}
+
+.org_profile_form{
+    max-width: 640px;
+}
+
+.org_profile_type{
+    margin: 1rem 0;
+}
+
+@media (max-width: 650px){
+    .org_user,
+    .org_heading,
+    .org_item{
+        align-items: flex-start;
+    }
+
+    .org_user{
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    .org_identity{
+        align-items: flex-end;
+    }
+
+    .org_form_grid,
+    .org_inline_form{
+        grid-template-columns: 1fr;
+    }
+
+    .org_heading{
+        flex-direction: column;
+    }
+
+    .org_item{
+        flex-direction: column;
     }
 }
 

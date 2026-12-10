@@ -191,11 +191,11 @@ formOrg.addEventListener('submit', async (e) => {
   btn.disabled = true;
 
   try {
-    const { error } = await db.rpc('solicitar_organizacion', {
-      p_nombre: f.nombre.value.trim(),
-      p_tipo: orgType.value,
+    const { error } = await db.rpc('ekaizen_submit_organization_request', {
+      p_name: f.nombre.value.trim(),
+      p_type: orgType.value,
       p_email: f.email.value.trim(),
-      p_detalles: detalles,
+      p_details: detalles,
     });
 
     if (error) {
@@ -205,7 +205,11 @@ formOrg.addEventListener('submit', async (e) => {
 
     formOrg.reset();
     orgExtra.replaceChildren();
-    setMessage(orgMessage, 'Request sent. We will contact you by email.', true);
+    setMessage(
+      orgMessage,
+      'Request sent for review. After approval, sign in with this contact email to access the organization dashboard.',
+      true
+    );
   } catch (error) {
     console.error('Organization request failed.', error);
     setMessage(orgMessage, 'Unable to send the request right now. Please try again.');

@@ -67,6 +67,27 @@ togglePassword.addEventListener('click', () => {
   togglePassword.textContent = hidden ? 'Hide' : 'Show';
 });
 
+async function getDashboardUrl() {
+  const { data, error } = await db.rpc('ekaizen_get_org_context');
+  if (error) throw error;
+  return data ? 'organization-dashboard.html' : 'dashboard.html';
+}
+
+async function routeSignedInUser() {
+  const { data, error } = await db.auth.getUser();
+  if (error) {
+    console.error('Could not check the current sign-in.', error);
+    return;
+  }
+  if (!data.user) return;
+
+  try {
+    window.location.replace(await getDashboardUrl());
+  } catch (routeError) {
+    console.error('Could not select the account dashboard.', routeError);
+  }
+}
+
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   loginMessage.classList.remove('is-ok');
@@ -85,6 +106,7 @@ loginForm.addEventListener('submit', async (e) => {
 
   const submitButton = loginForm.querySelector('button[type="submit"]');
   submitButton.disabled = true;
+  let signedIn = false;
 
   try {
     const { error } = await db.auth.signInWithPassword({ email, password });
@@ -93,14 +115,19 @@ loginForm.addEventListener('submit', async (e) => {
       return;
     }
 
-    window.location.href = 'dashboard.html';
+    signedIn = true;
+    window.location.replace(await getDashboardUrl());
   } catch (error) {
     console.error('Login request failed.', error);
-    loginMessage.textContent = 'Unable to log in right now. Please try again.';
+    loginMessage.textContent = signedIn
+      ? 'Signed in, but could not load your dashboard. Apply the Supabase migration and try again.'
+      : 'Unable to log in right now. Please try again.';
   } finally {
     submitButton.disabled = false;
   }
 });
+
+void routeSignedInUser();
 
 (async () => {
   const { data, error } = await db.rpc('contar_heroes');

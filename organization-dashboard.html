@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="frontend/assets/css/style.css" />
+    <link rel="stylesheet" href="frontend/assets/css/normalize.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="frontend/assets/js/supabase-client.js" defer></script>
+    <script src="frontend/assets/js/organization-dashboard.js" defer></script>
+    <title>eKaizen | Organization dashboard</title>
+  </head>
+  <body class="dashboard_page organization_dashboard" hidden>
+    <header class="hero">
+      <div class="herocontainer">
+        <h1 class="hero_title">eKaizen</h1>
+        <nav class="hero_navbar org_user" aria-label="Organization account">
+          <div class="org_identity">
+            <span class="org_identity_name" id="orgDisplayName"></span>
+            <span class="org_identity_type" id="orgDisplayType"></span>
+          </div>
+          <button class="btn_logout" id="orgLogoutBtn" type="button">Log out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="dash_main org_main">
+      <div class="org_heading">
+        <div>
+          <p class="org_eyebrow">Organization workspace</p>
+          <h2 class="dash_welcome">Welcome, <span class="keyword" id="orgWelcomeName"></span></h2>
+        </div>
+        <span class="org_role_badge" id="orgRoleBadge"></span>
+      </div>
+
+      <p class="org_status" id="orgDashboardMessage" role="status" aria-live="polite"></p>
+
+      <div id="orgDashboardContent" hidden>
+        <nav class="org_tabs" id="orgTabs" role="tablist" aria-label="Organization dashboard sections">
+          <button class="org_tab is-active" type="button" role="tab" aria-selected="true"
+                  aria-controls="orgOverview" data-org-tab="orgOverview">Overview</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgVerification" data-org-tab="orgVerification" id="verifyTab">Verify activity</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgCampaigns" data-org-tab="orgCampaigns">Campaigns</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgRewards" data-org-tab="orgRewards">Rewards</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgStaff" data-org-tab="orgStaff" id="staffTab">Staff</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgProfile" data-org-tab="orgProfile">Profile</button>
+        </nav>
+
+        <section class="org_panel" id="orgOverview" role="tabpanel">
+          <div class="org_metrics">
+            <article class="dash_card org_metric">
+              <p class="org_metric_label">Verified activities</p>
+              <p class="org_metric_value" id="verifiedActivities">0</p>
+            </article>
+            <article class="dash_card org_metric">
+              <p class="org_metric_label">EcoPoints awarded</p>
+              <p class="org_metric_value" id="pointsAwarded">0</p>
+            </article>
+            <article class="dash_card org_metric">
+              <p class="org_metric_label">Active campaigns</p>
+              <p class="org_metric_value" id="activeCampaignCount">0</p>
+            </article>
+            <article class="dash_card org_metric">
+              <p class="org_metric_label">Active rewards</p>
+              <p class="org_metric_value" id="activeRewardCount">0</p>
+            </article>
+          </div>
+
+          <section class="dash_card org_card" aria-labelledby="impactTitle">
+            <h3 class="dash_card_title" id="impactTitle"><span class="bullet"></span>Impact by activity</h3>
+            <div class="org_table_wrap">
+              <table class="org_table">
+                <thead>
+                  <tr><th scope="col">Activity</th><th scope="col">Verified</th><th scope="col">Points awarded</th></tr>
+                </thead>
+                <tbody id="impactBreakdown"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgVerification" role="tabpanel" hidden>
+          <section class="dash_card org_card" aria-labelledby="verifyTitle">
+            <h3 class="dash_card_title" id="verifyTitle"><span class="bullet"></span>Verify an activity or reward</h3>
+            <p class="points_hint">
+              Scan a member's activity or reward QR, or enter its code. Activity verification awards
+              EcoPoints; reward verification completes a claimed partner reward. Each code works once.
+            </p>
+            <p class="org_status" id="verifyMessage" role="status" aria-live="polite"></p>
+
+            <div class="org_scanner_actions">
+              <button class="btn_main" id="startScanner" type="button">Scan QR with camera</button>
+              <button class="btn_ghost" id="stopScanner" type="button" hidden>Stop camera</button>
+            </div>
+            <video class="org_scanner_video" id="verifyVideo" muted playsinline hidden></video>
+
+            <form class="org_form org_verify_form" id="verifyForm">
+              <label class="login_label" for="verifyCode">Activity or reward code / QR content</label>
+              <div class="org_inline_form">
+                <input class="login_input" id="verifyCode" name="code"
+                       placeholder="KZN-... activity · RDM-... reward" required />
+                <button class="btn_main" type="submit" id="verifySubmit">Verify code</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgCampaigns" role="tabpanel" hidden>
+          <section class="dash_card org_card">
+            <h3 class="dash_card_title"><span class="bullet"></span>Campaigns</h3>
+            <form class="org_form org_editor_form" id="campaignForm">
+              <input type="hidden" name="campaign_id" />
+              <div class="org_form_grid">
+                <div>
+                  <label class="login_label" for="campaignTitle">Campaign title</label>
+                  <input class="login_input" id="campaignTitle" name="title" maxlength="160" required />
+                </div>
+                <div>
+                  <label class="login_label" for="campaignStatus">Status</label>
+                  <select class="login_input" id="campaignStatus" name="status">
+                    <option value="draft">Draft</option>
+                    <option value="active">Active</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="login_label" for="campaignStarts">Starts</label>
+                  <input class="login_input" id="campaignStarts" name="starts_at" type="datetime-local" required />
+                </div>
+                <div>
+                  <label class="login_label" for="campaignEnds">Ends</label>
+                  <input class="login_input" id="campaignEnds" name="ends_at" type="datetime-local" required />
+                </div>
+              </div>
+              <label class="login_label" for="campaignDescription">Description</label>
+              <textarea class="login_input org_textarea" id="campaignDescription" name="description" rows="3"></textarea>
+              <div class="org_form_actions">
+                <button class="btn_main" type="submit">Save campaign</button>
+                <button class="btn_ghost" id="cancelCampaignEdit" type="button" hidden>Cancel edit</button>
+              </div>
+              <p class="org_status" id="campaignMessage" role="status" aria-live="polite"></p>
+            </form>
+            <div class="org_item_list" id="campaignList"></div>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgRewards" role="tabpanel" hidden>
+          <section class="dash_card org_card">
+            <h3 class="dash_card_title"><span class="bullet"></span>Partner rewards</h3>
+            <form class="org_form org_editor_form" id="rewardForm">
+              <input type="hidden" name="reward_id" />
+              <div class="org_form_grid">
+                <div>
+                  <label class="login_label" for="rewardName">Reward name</label>
+                  <input class="login_input" id="rewardName" name="name" maxlength="160" required />
+                </div>
+                <div>
+                  <label class="login_label" for="rewardCost">EcoPoints cost</label>
+                  <input class="login_input" id="rewardCost" name="point_cost" type="number" min="1" step="1" required />
+                </div>
+              </div>
+              <label class="login_label" for="rewardDescription">Description</label>
+              <textarea class="login_input org_textarea" id="rewardDescription" name="description" rows="3"></textarea>
+              <label class="org_checkbox">
+                <input type="checkbox" name="is_active" checked />
+                <span>Available to members</span>
+              </label>
+              <div class="org_form_actions">
+                <button class="btn_main" type="submit">Save reward</button>
+                <button class="btn_ghost" id="cancelRewardEdit" type="button" hidden>Cancel edit</button>
+              </div>
+              <p class="org_status" id="rewardMessage" role="status" aria-live="polite"></p>
+            </form>
+            <div class="org_item_list" id="rewardList"></div>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgStaff" role="tabpanel" hidden>
+          <section class="dash_card org_card">
+            <h3 class="dash_card_title"><span class="bullet"></span>Staff access</h3>
+            <p class="points_hint">Invited staff receive a sign-in link and must use the invited email address.</p>
+            <form class="org_form org_inline_form" id="staffInviteForm">
+              <div>
+                <label class="login_label" for="staffEmail">Staff email</label>
+                <input class="login_input" id="staffEmail" name="email" type="email" autocomplete="email" required />
+              </div>
+              <div>
+                <label class="login_label" for="staffRole">Role</label>
+                <select class="login_input" id="staffRole" name="role">
+                  <option value="operator">Operator</option>
+                  <option value="analyst">Analyst</option>
+                  <option value="admin" id="staffAdminOption">Admin</option>
+                </select>
+              </div>
+              <button class="btn_main" type="submit">Invite staff</button>
+            </form>
+            <p class="org_status" id="staffMessage" role="status" aria-live="polite"></p>
+            <div class="org_item_list" id="staffList"></div>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgProfile" role="tabpanel" hidden>
+          <section class="dash_card org_card">
+            <h3 class="dash_card_title"><span class="bullet"></span>Organization profile</h3>
+            <form class="org_form org_profile_form" id="profileForm">
+              <div>
+                <label class="login_label" for="profileName">Organization name</label>
+                <input class="login_input" id="profileName" name="name" maxlength="200" required />
+              </div>
+              <div>
+                <label class="login_label" for="profileEmail">Contact email</label>
+                <input class="login_input" id="profileEmail" name="contact_email" type="email" maxlength="255" required />
+              </div>
+              <p class="org_profile_type">Organization type: <span id="profileType"></span></p>
+              <button class="btn_main" type="submit">Save profile</button>
+              <p class="org_status" id="profileMessage" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

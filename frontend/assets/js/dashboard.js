@@ -12,26 +12,32 @@ async function loadDashboard() {
     return;
   }
 
+  const { data: organizationContext, error: contextError } =
+    await db.rpc('ekaizen_get_org_context');
+  if (contextError) {
+    console.error('Could not determine the account dashboard.', contextError);
+    window.location.replace('index.html');
+    return;
+  }
+  if (organizationContext) {
+    window.location.replace('organization-dashboard.html');
+    return;
+  }
+
   document.body.hidden = false;
   initDashboard(data.user);
 }
 
-void loadDashboard();
+void loadDashboard().catch((error) => {
+  console.error('Could not load the dashboard.', error);
+  window.location.replace('index.html');
+});
 
-// ---------- DEMO DATA (replace with backend data) ----------
-const DEMO_POINTS = 150; // later: SUM(puntos) from TRANSACCION_PUNTOS for this user
-
-const REWARDS = [
-  { org: 'EcoCafé',      name: 'Free coffee',            category: 'Food',      cost: 50 },
-  { org: 'CityBus',      name: '2 free trips',           category: 'Transport', cost: 80 },
-  { org: 'GreenMart',    name: '10% off your purchase',  category: 'Shopping',  cost: 120 },
-  { org: 'Municipio Verde', name: 'Tree planting kit',   category: 'Community', cost: 200 },
-  { org: 'GreenMart',    name: 'Reusable bag set',       category: 'Shopping',  cost: 300 },
-  { org: 'CityBus',      name: 'Monthly transit pass',   category: 'Transport', cost: 500 },
-];
-
-const CODE_LIFETIME_SECONDS = 5 * 60;
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 chars, no 0/O/1/I
+const ACTIVITY_TYPES = {
+  Recycling: 'recycling',
+  'Public transport': 'public_transport',
+  Campaign: 'campaign',
+};
 
 // ---------- Helpers ----------
 function el(tag, className, text) {
@@ -48,27 +54,58 @@ function initDashboard(user) {
   document.getElementById('welcomeName').textContent = name;
 
   document.getElementById('logoutBtn').addEventListener('click', async () => {
-    const { error } = await db.auth.signOut();
-    if (error) {
+    try {
+      const { error } = await db.auth.signOut();
+      if (error) throw error;
+      window.location.replace('index.html');
+    } catch (error) {
       console.error('Could not sign out.', error);
       document.getElementById('rewardsStatus').textContent = 'Could not log out. Please try again.';
-      return;
     }
-    window.location.replace('index.html');
   });
 
-  document.getElementById('pointsValue').textContent = DEMO_POINTS.toLocaleString('en-US');
-
-  renderRewards(DEMO_POINTS);
+  setupRewardRedemptions();
+  void loadMemberData();
   setupCodes(user);
 }
 
-function renderRewards(points) {
+async function loadMemberData() {
+  const pointsValue = document.getElementById('pointsValue');
+  const status = document.getElementById('rewardsStatus');
+  try {
+    const [pointsResult, rewardsResult, redemptionsResult] = await Promise.all([
+      db.rpc('ekaizen_get_my_points'),
+      db.rpc('ekaizen_list_available_rewards'),
+      db.rpc('ekaizen_list_my_redemptions'),
+    ]);
+    if (pointsResult.error) throw pointsResult.error;
+    if (rewardsResult.error) throw rewardsResult.error;
+    if (redemptionsResult.error) throw redemptionsResult.error;
+
+    const points = Number(pointsResult.data) || 0;
+    pointsValue.textContent = points.toLocaleString('en-US');
+    renderRewards(rewardsResult.data || [], points);
+    renderRedemptions(redemptionsResult.data || []);
+    return true;
+  } catch (error) {
+    console.error('Could not load points and rewards.', error);
+    status.textContent = 'Could not load points or rewards. Please refresh and try again.';
+    return false;
+  }
+}
+
+function renderRewards(rewards, points) {
   const grid = document.getElementById('rewardsGrid');
   const status = document.getElementById('rewardsStatus');
   grid.replaceChildren();
 
-  REWARDS.forEach((reward) => {
+  if (!rewards.length) {
+    status.textContent = 'No partner rewards are available yet.';
+    return;
+  }
+  status.textContent = '';
+
+  rewards.forEach((reward) => {
     const card = document.createElement('article');
     card.className = 'reward_card';
 
@@ -76,37 +113,188 @@ function renderRewards(points) {
     button.type = 'button';
     button.className = 'btn_main btn_small reward_btn';
 
-    const missing = reward.cost - points;
+    const cost = Number(reward.point_cost);
+    const missing = cost - points;
     if (missing > 0) {
       button.disabled = true;
       button.textContent = `${missing} pts to go`;
     } else {
-      button.textContent = 'Redeem';
-      button.addEventListener('click', () => {
-        // TODO: POST the redemption to the backend (creates CANJE + GASTO)
-        status.textContent = `Redeeming "${reward.name}" will work once the backend is connected.`;
-      });
+      button.textContent = `Redeem for ${cost.toLocaleString('en-US')} pts`;
+      button.addEventListener('click', () => { void claimReward(reward, button); });
     }
 
     card.append(
-      el('p', 'reward_org', reward.org),
+      el('p', 'reward_org', reward.organization_name),
       el('h4', 'reward_name', reward.name),
-      el('p', 'reward_category', reward.category),
-      el('p', 'reward_cost', `${reward.cost} pts`),
+      el('p', 'reward_category', reward.description || 'Partner reward'),
+      el('p', 'reward_cost', `${cost.toLocaleString('en-US')} pts`),
       button
     );
     grid.append(card);
   });
 }
 
-// ---------- Temporary codes ----------
-function generateCode() {
-  const bytes = new Uint8Array(12);
-  crypto.getRandomValues(bytes);
-  const chars = Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]);
-  return `KZN-${chars.slice(0, 4).join('')}-${chars.slice(4, 8).join('')}-${chars.slice(8).join('')}`;
+function setupRewardRedemptions() {
+  document.getElementById('hideRedemptionCode').addEventListener('click', () => {
+    document.getElementById('redemptionBox').hidden = true;
+  });
+  document.getElementById('copyRedemptionCode').addEventListener('click', async () => {
+    const button = document.getElementById('copyRedemptionCode');
+    try {
+      await navigator.clipboard.writeText(document.getElementById('redemptionCode').textContent);
+      button.textContent = 'Copied!';
+    } catch {
+      button.textContent = 'Copy failed';
+    }
+    setTimeout(() => { button.textContent = 'Copy code'; }, 1500);
+  });
 }
 
+function openRedemption(redemption) {
+  const code = redemption.code || redemption.token;
+  if (!code) throw new Error('The server did not return a reward code.');
+
+  const payload = {
+    version: 1,
+    app: 'eKaizen',
+    kind: 'reward_redemption',
+    code,
+    rewardName: redemption.rewardName || redemption.reward_name,
+    organizationName: redemption.organizationName || redemption.organization_name,
+    pointsCost: Number(redemption.pointsCost ?? redemption.point_cost),
+  };
+  document.getElementById('redemptionPartner').textContent =
+    `${payload.rewardName} · ${payload.organizationName}`;
+  document.getElementById('redemptionCode').textContent = `RDM-${String(code).toUpperCase()}`;
+  renderQrCode(document.getElementById('redemptionQr'), JSON.stringify(payload));
+  document.getElementById('redemptionBox').hidden = false;
+}
+
+function renderRedemptions(redemptions) {
+  const list = document.getElementById('redemptionsList');
+  list.replaceChildren();
+  if (!redemptions.length) {
+    list.append(el('p', 'org_item_meta', 'You have not claimed any rewards yet.'));
+    return;
+  }
+
+  redemptions.forEach((redemption) => {
+    const item = document.createElement('article');
+    item.className = 'org_item';
+    const main = document.createElement('div');
+    main.className = 'org_item_main';
+    const statusLabel = {
+      issued: 'Ready to use',
+      redeemed: 'Redeemed',
+      cancelled: 'Cancelled · points refunded',
+    }[redemption.status] || redemption.status;
+    main.append(
+      el('h5', 'org_item_title', redemption.reward_name),
+      el(
+        'p',
+        'org_item_meta',
+        `${redemption.organization_name} · ${Number(redemption.point_cost).toLocaleString('en-US')} pts · ${statusLabel}`
+      ),
+      el('p', 'org_item_meta', `Claimed ${new Date(redemption.issued_at).toLocaleString()}`)
+    );
+    item.append(main);
+
+    if (redemption.status === 'issued') {
+      const actions = document.createElement('div');
+      actions.className = 'org_item_actions';
+      const showCode = el('button', 'btn_ghost btn_small', 'Show code');
+      showCode.type = 'button';
+      showCode.addEventListener('click', () => {
+        try {
+          openRedemption(redemption);
+          document.getElementById('redemptionBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (error) {
+          document.getElementById('rewardsStatus').textContent =
+            error.message || 'Could not display the reward code.';
+        }
+      });
+      const cancel = el('button', 'btn_ghost btn_small', 'Cancel and refund');
+      cancel.type = 'button';
+      cancel.addEventListener('click', () => { void cancelRedemption(redemption, cancel); });
+      actions.append(showCode, cancel);
+      item.append(actions);
+    }
+    list.append(item);
+  });
+}
+
+async function cancelRedemption(redemption, button) {
+  if (!window.confirm(
+    `Cancel "${redemption.reward_name}"? The unused code will stop working and ` +
+    `${Number(redemption.point_cost).toLocaleString('en-US')} EcoPoints will be refunded.`
+  )) return;
+
+  button.disabled = true;
+  const status = document.getElementById('rewardsStatus');
+  try {
+    const { data, error } = await db.rpc('ekaizen_cancel_reward_redemption', {
+      p_redemption_id: redemption.redemption_id,
+    });
+    if (error) throw error;
+    if (data?.pointsRemaining === undefined) {
+      throw new Error('The server returned an invalid cancellation result.');
+    }
+
+    document.getElementById('pointsValue').textContent =
+      Number(data.pointsRemaining).toLocaleString('en-US');
+    const refreshed = await loadMemberData();
+    status.textContent = `Reward cancelled. ${Number(redemption.point_cost).toLocaleString('en-US')} EcoPoints refunded.`;
+    if (!refreshed) status.textContent += ' Your history may be stale; refresh the page.';
+    document.getElementById('redemptionBox').hidden = true;
+  } catch (error) {
+    console.error('Could not cancel reward redemption.', error);
+    status.textContent = error.message || 'Could not cancel this reward. Please try again.';
+    button.disabled = false;
+  }
+}
+
+async function claimReward(reward, button) {
+  if (!window.confirm(
+    `Redeem "${reward.name}" for ${Number(reward.point_cost).toLocaleString('en-US')} EcoPoints? ` +
+    'Points will be deducted now. The partner must scan the code to complete redemption.'
+  )) return;
+
+  const status = document.getElementById('rewardsStatus');
+  button.disabled = true;
+  status.textContent = 'Claiming reward...';
+  let redemption;
+  try {
+    const { data, error } = await db.rpc('ekaizen_claim_reward', { p_reward_id: reward.reward_id });
+    if (error) throw error;
+    if (!data?.code || data.pointsRemaining === undefined) {
+      throw new Error('The server returned an invalid reward redemption.');
+    }
+    redemption = data;
+  } catch (error) {
+    console.error('Could not claim reward.', error);
+    status.textContent = error.message || 'Could not claim this reward. Please try again.';
+    button.disabled = false;
+    return;
+  }
+
+  document.getElementById('pointsValue').textContent =
+    Number(redemption.pointsRemaining).toLocaleString('en-US');
+  let codeDisplayed = true;
+  try {
+    openRedemption(redemption);
+  } catch (error) {
+    console.error('The reward was claimed but its code could not be displayed.', error);
+    codeDisplayed = false;
+  }
+  const refreshed = await loadMemberData();
+  status.textContent = codeDisplayed
+    ? 'Reward claimed. Show the code to the partner to complete redemption.'
+    : 'Reward claimed, but the code could not be displayed. Open My redemptions to try again.';
+  if (!refreshed) status.textContent += ' Your balance and history may be stale; refresh the page.';
+  button.disabled = false;
+}
+
+// ---------- Temporary codes ----------
 function renderQrCode(canvas, value) {
   const qr = qrcode(0, 'M');
   qr.addData(value);
@@ -150,22 +338,22 @@ function setupCodes(user) {
   const codeTimer = document.getElementById('codeTimer');
   const copyBtn = document.getElementById('copyCode');
   const newBtn = document.getElementById('newCode');
-  const recyclingQr = document.getElementById('recyclingQr');
+  const activityQr = document.getElementById('activityQr');
   const qrNote = document.getElementById('qrNote');
 
   let currentAction = null;
   let expiresAt = 0;
   let timerId = null;
-  const issuedCodes = new Set();
+  let requestSequence = 0;
 
   function tick() {
-    const left = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
+    const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
     if (left === 0) {
       clearInterval(timerId);
       codeBox.classList.add('is-expired');
       codeTimer.textContent = 'Code expired. Generate a new one.';
       copyBtn.disabled = true;
-      recyclingQr.hidden = true;
+      activityQr.hidden = true;
       return;
     }
     const mm = String(Math.floor(left / 60)).padStart(2, '0');
@@ -173,56 +361,67 @@ function setupCodes(user) {
     codeTimer.textContent = `Expires in ${mm}:${ss}`;
   }
 
-  function showCode(action) {
+  async function showCode(action) {
+    const activityType = ACTIVITY_TYPES[action];
+    if (!activityType) return;
+
+    const requestId = ++requestSequence;
     currentAction = action;
-    expiresAt = Date.now() + CODE_LIFETIME_SECONDS * 1000;
-
-    let code;
-    do {
-      code = generateCode();
-    } while (issuedCodes.has(code));
-    issuedCodes.add(code);
-
     codeLabel.textContent = `${action} code`;
-    codeValue.textContent = code;
+    codeValue.textContent = '';
     codeBox.hidden = false;
     codeBox.classList.remove('is-expired');
-    copyBtn.disabled = false;
+    copyBtn.disabled = true;
     copyBtn.textContent = 'Copy';
-    recyclingQr.hidden = true;
-    qrNote.hidden = action !== 'Recycling';
+    newBtn.disabled = true;
+    activityQr.hidden = true;
+    qrNote.hidden = false;
+    codeTimer.textContent = 'Requesting a one-time code...';
 
     earnButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.action === action));
+    earnButtons.forEach((button) => { button.disabled = true; });
 
     clearInterval(timerId);
-    timerId = setInterval(tick, 1000);
-    tick();
+    timerId = null;
 
-    if (action === 'Recycling') {
-      try {
-        const payload = JSON.stringify({
-          version: 1,
-          app: 'eKaizen',
-          action: 'recycling',
-          accountId: user.id,
-          code,
-          expiresAt: new Date(expiresAt).toISOString(),
-        });
-        renderQrCode(recyclingQr, payload);
-        recyclingQr.hidden = false;
-      } catch (error) {
-        codeTimer.textContent = 'Could not generate the QR code. Use HTTPS or localhost and try again.';
-        console.error('Could not generate the recycling QR code.', error);
+    try {
+      const { data, error } = await db.rpc('ekaizen_issue_activity_code', {
+        p_activity_type: activityType,
+      });
+      if (error) throw error;
+      if (requestId !== requestSequence) return;
+      if (!data?.code || !data.expiresAt || data.accountId !== user.id) {
+        throw new Error('The server returned an invalid activity code.');
+      }
+
+      expiresAt = new Date(data.expiresAt).getTime();
+      if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+        throw new Error('The activity code has already expired.');
+      }
+      codeValue.textContent = `KZN-${String(data.code).toUpperCase()}`;
+      renderQrCode(activityQr, JSON.stringify(data));
+      activityQr.hidden = false;
+      copyBtn.disabled = false;
+      timerId = setInterval(tick, 1000);
+      tick();
+    } catch (error) {
+      if (requestId !== requestSequence) return;
+      codeTimer.textContent = error.message || 'Could not create an activity code.';
+      console.error('Could not create an activity code.', error);
+    } finally {
+      if (requestId === requestSequence) {
+        earnButtons.forEach((button) => { button.disabled = false; });
+        newBtn.disabled = false;
       }
     }
   }
 
   earnButtons.forEach((button) => {
-    button.addEventListener('click', () => showCode(button.dataset.action));
+    button.addEventListener('click', () => { void showCode(button.dataset.action); });
   });
 
   newBtn.addEventListener('click', () => {
-    if (currentAction) showCode(currentAction);
+    if (currentAction) void showCode(currentAction);
   });
 
   copyBtn.addEventListener('click', async () => {

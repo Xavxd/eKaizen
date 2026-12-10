@@ -51,9 +51,9 @@
             <div class="code_box" id="codeBox" hidden>
               <p class="code_label" id="codeLabel"></p>
               <p class="code_value" id="codeValue"></p>
-              <canvas class="qr_code" id="recyclingQr" aria-label="Recycling activity QR code" hidden></canvas>
+              <canvas class="qr_code" id="activityQr" aria-label="Member activity QR code" hidden></canvas>
               <p class="qr_note" id="qrNote" hidden>
-                Generated for your signed-in account; the QR itself is not stored or verified by the server.
+                One-time code issued for your account. It expires in five minutes and can be verified once.
               </p>
               <p class="code_timer" id="codeTimer" role="timer"></p>
               <div class="code_actions">
@@ -66,9 +66,30 @@
 
         <section class="dash_card" aria-labelledby="rewardsTitle">
           <h3 class="dash_card_title" id="rewardsTitle"><span class="bullet"></span>Rewards from our partners</h3>
-          <p class="points_hint">Spend your EcoPoints at participating companies.</p>
+          <p class="points_hint">
+            Redeem points for a partner reward. Points are deducted when you claim it; show the
+            one-use code to that partner to complete the redemption.
+          </p>
           <p class="dash_status" id="rewardsStatus" role="status" aria-live="polite"></p>
           <div class="rewards_grid" id="rewardsGrid"></div>
+          <section class="code_box reward_redemption_box" id="redemptionBox" aria-labelledby="redemptionTitle" hidden>
+            <h4 class="code_label" id="redemptionTitle">Your reward code</h4>
+            <p class="reward_redemption_partner" id="redemptionPartner"></p>
+            <p class="code_value" id="redemptionCode"></p>
+            <canvas class="qr_code" id="redemptionQr" aria-label="One-use reward redemption QR code"></canvas>
+            <p class="qr_note">
+              Your points have been deducted. Present this code to the partner's staff to complete
+              the redemption. It stays valid until used or cancelled, and can only be used once.
+            </p>
+            <div class="code_actions">
+              <button class="btn_main btn_small" id="copyRedemptionCode" type="button">Copy code</button>
+              <button class="btn_ghost btn_small" id="hideRedemptionCode" type="button">Hide code</button>
+            </div>
+          </section>
+          <section class="reward_history" aria-labelledby="redemptionsTitle">
+            <h4 class="reward_history_title" id="redemptionsTitle">My redemptions</h4>
+            <div class="org_item_list" id="redemptionsList"></div>
+          </section>
         </section>
       </div>
     </main>
