@@ -70,7 +70,8 @@ formUser.addEventListener('submit', (e) => {
   }
 
   // TODO: POST { nombre, apellidos, email, telefono, password } to the backend over HTTPS
-  setMessage(userMessage, 'Data is valid. The backend is not connected yet.', true);
+  Session.start({ type: 'user', name: f.nombre.value.trim(), email: f.email.value.trim() });
+  window.location.href = 'dashboard.html';
 });
 
 // ---------- Organization form ----------

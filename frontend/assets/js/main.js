@@ -83,7 +83,7 @@ loginForm.addEventListener('submit', (e) => {
     return;
   }
 
-  // TODO: send { email, password } to the backend (over HTTPS) when it exists
-  loginMessage.classList.add('is-ok');
-  loginMessage.textContent = 'Data is valid. The backend is not connected yet.';
+  // TODO: real login against the backend (POST over HTTPS) that returns the user's data
+  Session.start({ type: 'user', name: email.split('@')[0], email });
+  window.location.href = 'dashboard.html';
 });

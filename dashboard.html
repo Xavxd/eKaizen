@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="frontend/assets/css/style.css" />
+    <link rel="stylesheet" href="frontend/assets/css/normalize.css" />
+    <script src="frontend/assets/js/session.js" defer></script>
+    <script src="frontend/assets/js/dashboard.js" defer></script>
+    <title>eKaizen | My dashboard</title>
+  </head>
+  <body class="dashboard_page" hidden>
+    <header class="hero">
+      <div class="herocontainer">
+        <h1 class="hero_title">eKaizen</h1>
+        <nav class="hero_navbar dash_user">
+          <span class="dash_username" id="navName"></span>
+          <button class="btn_logout" id="logoutBtn" type="button">Log out</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="dash_main">
+      <h2 class="dash_welcome">Hello, <span class="keyword" id="welcomeName"></span></h2>
+
+      <div class="dash_grid">
+        <div class="dash_col">
+          <section class="dash_card" aria-labelledby="pointsTitle">
+            <h3 class="dash_card_title" id="pointsTitle"><span class="bullet"></span>Your EcoPoints</h3>
+            <p class="points_value" id="pointsValue">0</p>
+            <p class="points_hint">
+              Earn more by recycling, using public transport or joining environmental campaigns.
+            </p>
+          </section>
+
+          <section class="dash_card" aria-labelledby="earnTitle">
+            <h3 class="dash_card_title" id="earnTitle"><span class="bullet"></span>Earn points</h3>
+            <p class="points_hint">
+              Choose an activity to generate a temporary code. Give it to the company or person
+              who verifies your action.
+            </p>
+
+            <div class="earn_buttons">
+              <button class="earn_btn" type="button" data-action="Recycling">Recycling</button>
+              <button class="earn_btn" type="button" data-action="Public transport">Public transport</button>
+              <button class="earn_btn" type="button" data-action="Campaign">Campaign</button>
+            </div>
+
+            <div class="code_box" id="codeBox" hidden>
+              <p class="code_label" id="codeLabel"></p>
+              <p class="code_value" id="codeValue"></p>
+              <p class="code_timer" id="codeTimer" role="timer"></p>
+              <div class="code_actions">
+                <button class="btn_main btn_small" id="copyCode" type="button">Copy</button>
+                <button class="btn_ghost btn_small" id="newCode" type="button">New code</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="dash_card" aria-labelledby="rewardsTitle">
+          <h3 class="dash_card_title" id="rewardsTitle"><span class="bullet"></span>Rewards from our partners</h3>
+          <p class="points_hint">Spend your EcoPoints at participating companies.</p>
+          <p class="dash_status" id="rewardsStatus" role="status" aria-live="polite"></p>
+          <div class="rewards_grid" id="rewardsGrid"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

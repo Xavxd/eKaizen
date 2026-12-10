@@ -603,6 +603,277 @@ select.login_input{
     }
 }
 
+/*user dashboard*/
+.dashboard_page{
+    height: auto;
+    min-height: 100vh;
+}
+
+.dash_user{
+    gap: 1rem;
+}
+
+.dash_username{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+}
+
+.btn_logout{
+    padding: 0.4em 1em;
+    background: none;
+    border: 2px solid var(--shineGreen-color);
+    border-radius: 5px;
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn_logout:hover{
+    background-color: var(--shineGreen-color);
+    color: black;
+}
+
+.dash_main{
+    width: min(100%, 1200px);
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+}
+
+.dash_welcome{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    margin-bottom: 1.5rem;
+}
+
+.dash_grid{
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) 1.5fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.dash_col{
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.dash_card{
+    padding: 1.5rem;
+    border: 2px solid var(--shineGreen-color);
+    border-radius: 12px;
+    background-color: rgba(12, 16, 18, 0.9);
+}
+
+.dash_card_title{
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+}
+
+.points_value{
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(3.5rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.points_hint{
+    color: rgba(255, 255, 255, 0.7);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-top: 0.75rem;
+}
+
+/* earn buttons + temporary code */
+.earn_buttons{
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.earn_btn{
+    padding: 0.9em 1em;
+    background-color: black;
+    border: 2px solid var(--darkGreen-color);
+    border-radius: 8px;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.05rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.earn_btn:hover,
+.earn_btn.is-active{
+    border-color: var(--shineGreen-color);
+}
+
+.earn_btn.is-active{
+    color: var(--shineGreen-color);
+}
+
+.code_box{
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    border: 2px dashed var(--shineGreen-color);
+    border-radius: 10px;
+    background-color: black;
+    text-align: center;
+}
+
+.code_box[hidden]{
+    display: none;
+}
+
+.code_box.is-expired{
+    border-color: #ff6b6b;
+}
+
+.code_label{
+    color: rgba(255, 255, 255, 0.7);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+}
+
+.code_value{
+    margin: 0.5rem 0;
+    color: var(--shineGreen-color);
+    font-family: 'Courier New', monospace;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.code_box.is-expired .code_value{
+    color: rgba(255, 255, 255, 0.35);
+    text-decoration: line-through;
+}
+
+.code_timer{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+}
+
+.code_actions{
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.btn_small{
+    padding: 0.6em 1.2em;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    color: black;
+    cursor: pointer;
+}
+
+.btn_ghost{
+    background: none;
+    border: 2px solid var(--shineGreen-color);
+    border-radius: 5px;
+    color: var(--shineGreen-color);
+}
+
+.btn_ghost:hover{
+    background-color: var(--shineGreen-color);
+    color: black;
+}
+
+.btn_main:disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn_main:disabled:hover{
+    background-color: var(--shineGreen-color);
+}
+
+/* rewards */
+.dash_status{
+    min-height: 1.4em;
+    margin-top: 0.75rem;
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+}
+
+.rewards_grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.reward_card{
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.1rem;
+    border: 2px solid var(--darkGreen-color);
+    border-radius: 10px;
+    background-color: black;
+}
+
+.reward_org{
+    color: var(--shineGreen-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.reward_name{
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.15rem;
+}
+
+.reward_category{
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+}
+
+.reward_cost{
+    margin-top: auto;
+    padding-top: 0.5rem;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.reward_btn{
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 900px){
+    .dash_grid{
+        grid-template-columns: 1fr;
+    }
+
+    .dash_main{
+        padding: 2rem 1.25rem 3rem;
+    }
+}
+
 /*footer section*/
 .footer{
     width: 100%;
