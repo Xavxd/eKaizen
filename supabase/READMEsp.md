@@ -16,6 +16,10 @@ tablas `ekaizen_*`. Haz una copia de seguridad antes de aplicar cambios a un pro
 - **Especialización total:** un constraint trigger `DEFERRABLE INITIALLY DEFERRED` comprueba al
   confirmar la transacción que cada organización tenga una fila de subtipo. La solicitud RPC crea
   supertipo y subtipo dentro de la misma transacción.
+- **Diferencia con el [EER entregado](../docs/eer_proyecto_propio-1.pdf):** el diagrama muestra la
+  especialización de organización como solapada (`o`) y parcial (línea sencilla), mientras que este
+  DDL la implementa como disjunta y total. Hay que reconciliar el diagrama y la implementación antes
+  de afirmar que representan exactamente las mismas reglas.
 - **Puntos:** el saldo es `SUM(transaccion_puntos.puntos)`. `ganancia` exige transacción positiva,
   `gasto` exige puntos negativos y `ajuste` describe compensaciones/reembolsos.
 - **Concurrencia:** `reclamar_recompensa` bloquea la fila del usuario y la recompensa con

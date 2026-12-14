@@ -85,8 +85,9 @@ el sitio carga la biblioteca desde el archivo local incluido.
     └── README.md                      # Guía de migraciones y operación
 ```
 
-El DDL canónico está en las migraciones de `supabase/migrations/`; no se mantiene una copia
-consolidada duplicada.
+El DDL canónico está en las migraciones de `supabase/migrations/`. Para consulta y entrega académica
+hay una copia consolidada en [`docs/ddl-modelos.sql`](./docs/ddl-modelos.sql); es una referencia
+generada, no se debe ejecutar ni usar en lugar de las migraciones.
 
 ## Cómo se conectan las partes
 
@@ -183,6 +184,7 @@ ejecuta directamente desde los archivos estáticos.
 ## Documentación adicional
 
 - [Ficha de los modelos de datos](./docs/ficha-modelos.md)
+- [DDL consolidado de referencia](./docs/ddl-modelos.sql)
 - [Configuración del dashboard y flujos de Supabase](./supabase/README.md)
 - [Sitio eKaizen publicado](https://xavxd.github.io/eKaizen/)
 
