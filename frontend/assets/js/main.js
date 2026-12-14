@@ -68,7 +68,7 @@ togglePassword.addEventListener('click', () => {
 });
 
 async function getDashboardUrl() {
-  const { data, error } = await db.rpc('ekaizen_get_org_context');
+  const { data, error } = await db.rpc('organizacion_contexto');
   if (error) throw error;
   return data ? 'organization-dashboard.html' : 'dashboard.html';
 }

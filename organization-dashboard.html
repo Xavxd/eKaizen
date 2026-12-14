@@ -49,6 +49,12 @@
                   aria-controls="orgStaff" data-org-tab="orgStaff" id="staffTab">Staff</button>
           <button class="org_tab" type="button" role="tab" aria-selected="false"
                   aria-controls="orgProfile" data-org-tab="orgProfile">Profile</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgTransport" data-org-tab="orgTransport" id="transportTab" hidden>Transport</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgFinance" data-org-tab="orgFinance" id="financeTab" hidden>Wallet top-ups</button>
+          <button class="org_tab" type="button" role="tab" aria-selected="false"
+                  aria-controls="orgApi" data-org-tab="orgApi" id="apiTab" hidden>API credentials</button>
         </nav>
 
         <section class="org_panel" id="orgOverview" role="tabpanel">
@@ -105,6 +111,21 @@
                 <input class="login_input" id="verifyCode" name="code"
                        placeholder="KZN-... activity · RDM-... reward" required />
                 <button class="btn_main" type="submit" id="verifySubmit">Verify code</button>
+              </div>
+              <div class="org_form_grid" id="recyclingDetails">
+                <div>
+                  <label class="login_label" for="recyclingWeight">Recycling weight (kg)</label>
+                  <input class="login_input" id="recyclingWeight" name="weight" type="number"
+                         min="0.01" step="0.01" value="1" required />
+                </div>
+                <div>
+                  <label class="login_label" for="recyclingMaterial">Material</label>
+                  <input class="login_input" id="recyclingMaterial" name="material" required />
+                </div>
+                <div>
+                  <label class="login_label" for="recyclingPieces">Pieces (optional)</label>
+                  <input class="login_input" id="recyclingPieces" name="pieces" type="number" min="0" step="1" />
+                </div>
               </div>
             </form>
           </section>
@@ -220,6 +241,85 @@
               <button class="btn_main" type="submit">Save profile</button>
               <p class="org_status" id="profileMessage" role="status" aria-live="polite"></p>
             </form>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgTransport" role="tabpanel" hidden>
+          <section class="dash_card org_card">
+            <h3 class="dash_card_title"><span class="bullet"></span>Register a trip</h3>
+            <p class="points_hint">Trip fares and EcoCard operations are simulated; no payment gateway is connected.</p>
+            <form class="org_form" id="tripStartForm">
+              <label class="login_label" for="tripCardId">EcoCard ID</label>
+              <input class="login_input" id="tripCardId" name="ecocard_id" required />
+              <button class="btn_main" type="submit">Start trip</button>
+            </form>
+            <p class="org_status" id="tripMessage" role="status" aria-live="polite"></p>
+            <form class="org_form org_editor_form" id="tripSegmentForm">
+              <div class="org_form_grid">
+                <div>
+                  <label class="login_label" for="tripId">Trip ID</label>
+                  <input class="login_input" id="tripId" name="trip_id" required />
+                </div>
+                <div>
+                  <label class="login_label" for="segmentOrder">Segment order</label>
+                  <input class="login_input" id="segmentOrder" name="segment_order" type="number" min="1" step="1" required />
+                </div>
+              </div>
+              <label class="login_label" for="segmentRoute">Route</label>
+              <input class="login_input" id="segmentRoute" name="route" />
+              <button class="btn_main" type="submit">Add segment</button>
+            </form>
+            <form class="org_form org_editor_form" id="tripCloseForm">
+              <label class="login_label" for="closeTripId">Trip ID</label>
+              <input class="login_input" id="closeTripId" name="trip_id" required />
+              <button class="btn_main" type="submit">Close trip and award points</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgFinance" role="tabpanel" hidden>
+          <section class="dash_card org_card">
+            <h3 class="dash_card_title"><span class="bullet"></span>Simulated wallet top-up</h3>
+            <p class="points_hint">This tool adds simulated funds to an existing member wallet. It does not charge a payment method.</p>
+            <form class="org_form" id="institutionTopupForm">
+              <label class="login_label" for="topupUserEmail">Member email</label>
+              <input class="login_input" id="topupUserEmail" name="email" type="email" required />
+              <div class="org_form_grid">
+                <div>
+                  <label class="login_label" for="institutionTopupAmount">Amount (MXN)</label>
+                  <input class="login_input" id="institutionTopupAmount" name="amount"
+                         type="number" min="1" max="100000" step="0.01" required />
+                </div>
+                <div>
+                  <label class="login_label" for="institutionTopupMethod">Simulated method</label>
+                  <select class="login_input" id="institutionTopupMethod" name="method">
+                    <option value="efectivo">Cash</option>
+                    <option value="transferencia_simulada">Simulated transfer</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn_main" type="submit">Add simulated funds</button>
+              <p class="org_status" id="institutionTopupMessage" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </section>
+
+        <section class="org_panel" id="orgApi" role="tabpanel" hidden>
+          <section class="dash_card org_card">
+            <h3 class="dash_card_title"><span class="bullet"></span>Open API credentials</h3>
+            <p class="points_hint">The secret is displayed only once. Store it securely; eKaizen keeps only its SHA-256 hash.</p>
+            <form class="org_form" id="apiCredentialForm">
+              <label class="login_label" for="apiExpiry">Expiration</label>
+              <input class="login_input" id="apiExpiry" name="expires_at" type="date" required />
+              <label class="org_checkbox"><input type="checkbox" name="campaigns" checked />
+                <span>Read active campaigns</span></label>
+              <label class="org_checkbox"><input type="checkbox" name="impact" />
+                <span>Read organization impact</span></label>
+              <button class="btn_main" type="submit">Generate API key</button>
+              <p class="org_status" id="apiMessage" role="status" aria-live="polite"></p>
+              <pre class="code_value" id="apiKeyOnce" hidden></pre>
+            </form>
+            <div class="org_item_list" id="apiCredentialList"></div>
           </section>
         </section>
       </div>

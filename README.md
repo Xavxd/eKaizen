@@ -39,9 +39,9 @@ permitidas se exponen mediante RPC.
   `frontend/assets/js/vendor/`.
 - **GitHub Pages** para publicar los archivos estáticos.
 
-No hay un framework de frontend, API REST propia, backend Node.js ni pipeline de compilación
-definido en el repositorio. `frontend/package.json` declara `qrcode-generator`, pero el sitio carga
-la biblioteca desde el archivo local incluido.
+No hay un framework de frontend, backend Node.js ni pipeline de compilación definido. La API abierta
+se sirve mediante Supabase Edge Functions. `frontend/package.json` declara `qrcode-generator`, pero
+el sitio carga la biblioteca desde el archivo local incluido.
 
 ## Estructura del repositorio
 
@@ -52,27 +52,46 @@ la biblioteca desde el archivo local incluido.
 ├── dashboard.html                     # Dashboard personal
 ├── organization-dashboard.html        # Dashboard de organizaciones
 ├── frontend/
-│   ├── assets/css/                    # Estilos y normalize.css
-│   ├── assets/img/                    # Imágenes
-│   └── assets/js/
-│       ├── main.js                    # Inicio de sesión y navegación inicial
-│       ├── register.js                # Registro y solicitud de organización
-│       ├── dashboard.js               # EcoPoints, actividades y recompensas
-│       ├── organization-dashboard.js  # Funciones del dashboard de organización
-│       ├── supabase-client.js          # Cliente de Supabase
-│       └── vendor/                    # Biblioteca QR local
+│   ├── package.json                   # Dependencias del frontend
+│   ├── package-lock.json              # Versiones fijadas
+│   └── assets/
+│       ├── README.md                  # Notas de los recursos estáticos
+│       ├── css/
+│       │   ├── normalize.css          # Normalización de estilos
+│       │   └── style.css              # Estilos de la aplicación
+│       ├── img/                       # Imágenes de fondo
+│       └── js/
+│           ├── main.js                # Inicio de sesión y navegación
+│           ├── register.js            # Registro de usuarios y organizaciones
+│           ├── dashboard.js           # Dashboard personal
+│           ├── organization-dashboard.js # Dashboard de organizaciones
+│           ├── session.js             # Gestión de sesión
+│           ├── supabase-client.js      # Cliente de Supabase
+│           └── vendor/
+│               └── qrcode-generator.js # Generación local de códigos QR
 └── supabase/
-    ├── migrations/                    # SQL versionado para la base de datos
-    └── README.md                      # Instrucciones operativas de Supabase
+    ├── migrations/
+    │   ├── 20261210000000_organization_dashboard.sql # Esquema anterior, fuente para migrar datos
+    │   ├── 20261213000100_01_identidad.sql           # Actores, usuarios, organizaciones y subtipos
+    │   ├── 20261213000200_02_acciones.sql            # Catálogos, campañas y acciones
+    │   ├── 20261213000300_03_puntos.sql              # Puntos, recompensas y canjes
+    │   ├── 20261213000400_04_transporte.sql          # EcoCard, viajes y tramos
+    │   ├── 20261213000500_05_monedero.sql            # Monedero, recargas, pagos y reembolsos
+    │   └── 20261213000600_06_api.sql                 # API, bitácora, RPC y limpieza de datos anteriores
+    ├── functions/
+    │   └── open-api/
+    │       └── index.ts               # Endpoints públicos protegidos por API key
+    ├── evidencia_parcial3.sql         # Consultas de comprobación para el parcial
+    └── README.md                      # Guía de migraciones y operación
 ```
 
-`backend/esquema.sql` está vacío actualmente. Para instalar la funcionalidad documentada de
-organizaciones, la referencia vigente del esquema es la migración en `supabase/migrations/`.
+El DDL canónico está en las migraciones de `supabase/migrations/`; no se mantiene una copia
+consolidada duplicada.
 
 ## Cómo se conectan las partes
 
 1. **Página pública:** `index.html` carga `main.js`, que abre el formulario de inicio de sesión y
-   consulta `ekaizen_get_org_context` para dirigir al usuario autenticado a su dashboard personal
+   consulta `organizacion_contexto` para dirigir al usuario autenticado a su dashboard personal
    o al de organización. La página también consulta `contar_heroes` para mostrar el contador.
 2. **Registro:** `register.html` carga `register.js`. El formulario personal crea un usuario con
    Supabase Auth y solicita confirmación por correo. El formulario de organización invoca
@@ -82,10 +101,8 @@ organizaciones, la referencia vigente del esquema es la migración en `supabase/
 4. **Dashboard de organización:** `organization-dashboard.html` carga
    `organization-dashboard.js`, que obtiene el contexto y el rol de la organización y usa RPC para
    administrar perfil, campañas, recompensas, personal y verificaciones.
-5. **Base de datos:** la migración crea las tablas `ekaizen_organizations`,
-   `ekaizen_org_members`, `ekaizen_activity_codes`, `ekaizen_point_ledger`,
-   `ekaizen_campaigns`, `ekaizen_rewards`, `ekaizen_reward_redemptions` y
-   `ekaizen_activity_rules`, además de sus funciones RPC y controles de acceso.
+5. **Base de datos:** las migraciones versionadas crean identidad, organizaciones especializadas,
+   acciones verificadas, ledger de puntos, recompensas, transporte, monedero, bitácora y RPC.
 
 ### Flujo de organizaciones
 
@@ -103,10 +120,10 @@ operación pública del cliente.
 
 ### Puntos, códigos y canjes
 
-- Los miembros generan códigos temporales para actividades sostenibles. La base de datos valida el
-  código y su uso único al verificarlo y registra los puntos en el ledger.
-- Las reglas iniciales asignan 10 puntos al reciclaje, 5 al transporte público y 15 a determinadas
-  campañas. Los tipos habilitados y sus valores se configuran en `ekaizen_activity_rules`.
+- Los miembros generan códigos temporales para actividades sostenibles. La verificación crea la
+  acción, su subtipo y los puntos en una sola transacción.
+- Las reglas iniciales asignan 10 puntos por kg de reciclaje, 5 por viaje sostenible y 15 por
+  campaña. Los valores se encuentran en `regla_recompensa`.
 - Un miembro puede canjear puntos por una recompensa activa. La base de datos controla el saldo y
   emite un código de un solo uso; si se cancela antes de canjearlo, se reembolsan los puntos.
 - El escaneo con cámara usa `BarcodeDetector`, disponible en navegadores compatibles y en un
@@ -125,9 +142,11 @@ operación pública del cliente.
 1. Configura los proveedores de correo en Supabase Auth y las URL permitidas de tu entorno local y
    del sitio publicado. Los enlaces de confirmación y acceso deben poder volver a `index.html` o a
    `organization-dashboard.html`, según el flujo.
-2. Ejecuta `supabase/migrations/20261210000000_organization_dashboard.sql` en el SQL Editor de
-   Supabase antes de probar los dashboards, solicitudes de organizaciones, puntos o recompensas.
-   La guía de operación y aprobación está en [`supabase/README.md`](./supabase/README.md).
+2. Ejecuta en orden todos los archivos SQL de `supabase/migrations/` en el SQL Editor de Supabase.
+   La migración final convierte los datos del esquema anterior y elimina las tablas `ekaizen_*`.
+   La guía, reglas del modelo y consultas de evidencia están en
+   [`supabase/README.md`](./supabase/README.md) y
+   [`supabase/evidencia_parcial3.sql`](./supabase/evidencia_parcial3.sql).
 3. Configura el URL del proyecto y su **publishable key** (o clave `anon` heredada) en
    `frontend/assets/js/supabase-client.js`. Esa configuración se entrega al navegador y no debe
    contener una `service_role` key ni otro secreto. La clave pública no sustituye a RLS ni a las
@@ -144,6 +163,10 @@ operación pública del cliente.
 5. Para publicar, sirve los archivos del repositorio desde GitHub Pages y asegúrate de que la URL
    publicada esté permitida en la configuración de Auth de Supabase.
 
+6. Despliega `supabase/functions/open-api` como Edge Function `open-api`. Sus endpoints
+   `GET /campaigns` y `GET /impact` reciben la clave en `x-api-key`; la base conserva únicamente
+   el hash SHA-256. No incluyas una service role key en el frontend.
+
 No hay scripts de `build`, `test` o `start` configurados en `frontend/package.json`; el sitio se
 ejecuta directamente desde los archivos estáticos.
 
@@ -151,10 +174,8 @@ ejecuta directamente desde los archivos estáticos.
 
 - `frontend/assets/js/supabase-client.js` contiene actualmente la configuración del proyecto para
   el navegador. Si se conecta otro proyecto de Supabase, hay que actualizar sus valores.
-- La página pública llama a `contar_heroes`, pero esa función no está definida en los archivos SQL
-  incluidos en este repositorio. El contador requiere que exista una función RPC compatible en el
-  proyecto Supabase; no forma parte de la migración del dashboard de organizaciones.
-- La migración de organizaciones es necesaria para las funciones RPC de los dashboards. Si una
+- `contar_heroes` cuenta las filas en `usuario` y se define en las migraciones.
+- Las migraciones nuevas deben ejecutarse en orden después de la migración inicial. Si una
   llamada falla, revisa los mensajes de la consola del navegador y los registros de Supabase.
 - La funcionalidad de cámara requiere HTTPS o `localhost`. En una conexión no segura se puede
   introducir el código manualmente.
@@ -163,3 +184,8 @@ ejecuta directamente desde los archivos estáticos.
 
 - [Configuración del dashboard y flujos de Supabase](./supabase/README.md)
 - [Sitio eKaizen publicado](https://xavxd.github.io/eKaizen/)
+
+## Autores
+
+- **Alvarez Cariño Jonathan Xavier**
+- **Ramírez Rodríguez Andrés**

@@ -60,6 +60,10 @@ function setupPermissions() {
   const isManager = ['owner', 'admin', 'operator'].includes(role);
   const canManageStaff = ['owner', 'admin'].includes(role);
   const canVerify = organization.allowedActivities.length > 0 && isManager;
+  const isTransport = organization.type === 'EMPRESA_TRANSPORTE';
+  const canManageTransport = isTransport && isManager;
+  const isFinancialInstitution = organization.type === 'INSTITUCION_FINANCIERA';
+  const canManageApi = role === 'owner';
 
   document.getElementById('verifyTab').hidden = !canVerify;
   document.getElementById('orgVerification').hidden = !canVerify;
@@ -70,6 +74,19 @@ function setupPermissions() {
   document.getElementById('campaignForm').hidden = !isManager;
   document.getElementById('rewardForm').hidden = !isManager;
   document.getElementById('profileForm').hidden = !canManageStaff;
+  document.getElementById('transportTab').hidden = !canManageTransport;
+  document.getElementById('orgTransport').hidden = !canManageTransport;
+  document.getElementById('financeTab').hidden = !isFinancialInstitution || !isManager;
+  document.getElementById('orgFinance').hidden = !isFinancialInstitution || !isManager;
+  document.getElementById('institutionTopupForm').hidden = !isFinancialInstitution || !isManager;
+  document.getElementById('apiTab').hidden = !canManageApi;
+  document.getElementById('orgApi').hidden = !canManageApi;
+  const isRecyclingOrganization = organization.type === 'EMPRESA_RECICLAJE';
+  const recyclingDetails = document.getElementById('recyclingDetails');
+  recyclingDetails.hidden = !isRecyclingOrganization;
+  recyclingDetails.querySelectorAll('input').forEach((input) => {
+    input.disabled = !isRecyclingOrganization;
+  });
 
   if (!canVerify) {
     document.getElementById('verifyTab').setAttribute('aria-hidden', 'true');
@@ -254,16 +271,16 @@ function populateProfile() {
 
 async function refreshDashboard() {
   const [impact, campaigns, rewards] = await Promise.all([
-    callRpc('ekaizen_get_org_impact'),
-    callRpc('ekaizen_list_campaigns'),
-    callRpc('ekaizen_list_rewards'),
+    callRpc('obtener_impacto_organizacion'),
+    callRpc('listar_campanas_organizacion'),
+    callRpc('listar_recompensas_organizacion'),
   ]);
   renderImpact(impact);
   renderCampaigns(campaigns);
   renderRewards(rewards);
 
   if (['owner', 'admin'].includes(organization.role)) {
-    renderStaff(await callRpc('ekaizen_list_org_members'));
+    renderStaff(await callRpc('listar_miembros_organizacion'));
   }
 }
 
@@ -273,7 +290,7 @@ function setupProfileForm() {
     const form = event.currentTarget;
     const message = document.getElementById('profileMessage');
     try {
-      await callRpc('ekaizen_update_org_profile', {
+      await callRpc('actualizar_perfil_organizacion', {
         p_name: form.elements.name.value.trim(),
         p_contact_email: form.elements.contact_email.value.trim(),
       });
@@ -315,7 +332,7 @@ function resetCampaignForm() {
 async function deleteCampaign(campaign) {
   if (!window.confirm(`Delete "${campaign.title}"?`)) return;
   try {
-    await callRpc('ekaizen_delete_campaign', { p_campaign_id: campaign.campaign_id });
+    await callRpc('eliminar_campana', { p_campaign_id: campaign.campaign_id });
     await refreshDashboard();
   } catch (error) {
     setMessage(document.getElementById('campaignMessage'), error.message || 'Could not delete the campaign.', true);
@@ -328,7 +345,7 @@ function setupCampaignForm() {
     event.preventDefault();
     const message = document.getElementById('campaignMessage');
     try {
-      await callRpc('ekaizen_save_campaign', {
+      await callRpc('guardar_campana', {
         p_campaign_id: form.elements.campaign_id.value || null,
         p_title: form.elements.title.value.trim(),
         p_description: form.elements.description.value.trim(),
@@ -367,7 +384,7 @@ function resetRewardForm() {
 async function deleteReward(reward) {
   if (!window.confirm(`Delete "${reward.name}"?`)) return;
   try {
-    await callRpc('ekaizen_delete_reward', { p_reward_id: reward.reward_id });
+    await callRpc('eliminar_recompensa', { p_reward_id: reward.reward_id });
     await refreshDashboard();
   } catch (error) {
     setMessage(document.getElementById('rewardMessage'), error.message || 'Could not delete the reward.', true);
@@ -380,7 +397,7 @@ function setupRewardForm() {
     event.preventDefault();
     const message = document.getElementById('rewardMessage');
     try {
-      await callRpc('ekaizen_save_reward', {
+      await callRpc('guardar_recompensa', {
         p_reward_id: form.elements.reward_id.value || null,
         p_name: form.elements.name.value.trim(),
         p_description: form.elements.description.value.trim(),
@@ -399,9 +416,9 @@ function setupRewardForm() {
 
 async function updateMemberRole(memberId, role) {
   try {
-    await callRpc('ekaizen_set_org_member_role', { p_member_id: memberId, p_role: role });
+    await callRpc('actualizar_rol_miembro', { p_member_id: memberId, p_role: role });
     setMessage(document.getElementById('staffMessage'), 'Staff role updated.');
-    renderStaff(await callRpc('ekaizen_list_org_members'));
+    renderStaff(await callRpc('listar_miembros_organizacion'));
   } catch (error) {
     setMessage(document.getElementById('staffMessage'), error.message || 'Could not update the staff role.', true);
   }
@@ -410,9 +427,9 @@ async function updateMemberRole(memberId, role) {
 async function removeMember(member) {
   if (!window.confirm(`Remove ${member.email} from this organization?`)) return;
   try {
-    await callRpc('ekaizen_remove_org_member', { p_member_id: member.member_id });
+    await callRpc('eliminar_miembro_organizacion', { p_member_id: member.member_id });
     setMessage(document.getElementById('staffMessage'), 'Staff access removed.');
-    renderStaff(await callRpc('ekaizen_list_org_members'));
+    renderStaff(await callRpc('listar_miembros_organizacion'));
   } catch (error) {
     setMessage(document.getElementById('staffMessage'), error.message || 'Could not remove staff access.', true);
   }
@@ -427,7 +444,7 @@ function setupStaffForm() {
     const message = document.getElementById('staffMessage');
 
     try {
-      await callRpc('ekaizen_invite_org_member', { p_email: email, p_role: role });
+      await callRpc('invitar_miembro_organizacion', { p_email: email, p_role: role });
       const { error } = await db.auth.signInWithOtp({
         email,
         options: {
@@ -440,7 +457,7 @@ function setupStaffForm() {
       } else {
         setMessage(message, `Invitation sent to ${email}.`);
       }
-      renderStaff(await callRpc('ekaizen_list_org_members'));
+      renderStaff(await callRpc('listar_miembros_organizacion'));
     } catch (error) {
       setMessage(message, error.message || 'Could not invite staff.', true);
     }
@@ -494,9 +511,19 @@ async function verifyCode(value) {
   submit.disabled = true;
   try {
     const functionName = code.kind === 'reward'
-      ? 'ekaizen_verify_reward_redemption'
-      : 'ekaizen_verify_activity_code';
-    const result = await callRpc(functionName, { p_code: code.token });
+      ? 'verificar_canje'
+      : 'verify_activity_code';
+    const args = code.kind === 'reward'
+      ? { p_code: code.token }
+      : {
+          p_code: code.token,
+          p_weight: Number(document.getElementById('recyclingWeight').value),
+          p_material: document.getElementById('recyclingMaterial').value.trim() || 'varios',
+          p_pieces: document.getElementById('recyclingPieces').value === ''
+            ? null
+            : Number(document.getElementById('recyclingPieces').value),
+        };
+    const result = await callRpc(functionName, args);
     const confirmation = code.kind === 'reward'
       ? `${result.rewardName} redemption completed. The reward code is now used.`
       : `${ACTIVITY_LABELS[result.activity] || result.activity} verified. ${Number(result.pointsAwarded).toLocaleString()} EcoPoints awarded.`;
@@ -594,6 +621,136 @@ function setupLogout() {
   });
 }
 
+function setupTransportDashboard() {
+  document.getElementById('tripStartForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const message = document.getElementById('tripMessage');
+    try {
+      const tripId = await callRpc('iniciar_viaje', {
+        p_ecocard_id: form.elements.ecocard_id.value.trim(),
+      });
+      form.reset();
+      document.getElementById('tripId').value = tripId;
+      document.getElementById('closeTripId').value = tripId;
+      setMessage(message, `Trip started: ${tripId}`);
+    } catch (error) {
+      setMessage(message, error.message || 'Could not start this trip.', true);
+    }
+  });
+
+  document.getElementById('tripSegmentForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+      await callRpc('agregar_tramo_viaje', {
+        p_viaje_id: form.elements.trip_id.value.trim(),
+        p_orden: Number(form.elements.segment_order.value),
+        p_ruta: form.elements.route.value.trim(),
+      });
+      setMessage(document.getElementById('tripMessage'), 'Trip segment added.');
+    } catch (error) {
+      setMessage(document.getElementById('tripMessage'), error.message || 'Could not add the segment.', true);
+    }
+  });
+
+  document.getElementById('tripCloseForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+      const result = await callRpc('cerrar_viaje', {
+        p_viaje_id: form.elements.trip_id.value.trim(),
+      });
+      setMessage(
+        document.getElementById('tripMessage'),
+        `Trip closed. ${Number(result.pointsAwarded).toLocaleString()} EcoPoints awarded.`
+      );
+      form.reset();
+    } catch (error) {
+      setMessage(document.getElementById('tripMessage'), error.message || 'Could not close the trip.', true);
+    }
+  });
+}
+
+function setupFinancialInstitutionForm() {
+  document.getElementById('institutionTopupForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const message = document.getElementById('institutionTopupMessage');
+    try {
+      const result = await callRpc('institucion_recargar_usuario', {
+        p_email: form.elements.email.value.trim(),
+        p_monto: Number(form.elements.amount.value),
+        p_metodo_pago: form.elements.method.value,
+      });
+      form.reset();
+      setMessage(message, `Simulated top-up completed. Wallet balance: ${Number(result.balance).toFixed(2)} MXN.`);
+    } catch (error) {
+      setMessage(message, error.message || 'Could not complete the simulated top-up.', true);
+    }
+  });
+}
+
+async function refreshApiCredentials() {
+  const credentials = await callRpc('listar_credenciales_api');
+  const list = document.getElementById('apiCredentialList');
+  list.replaceChildren();
+  if (!credentials.length) {
+    list.append(createElement('p', 'org_item_meta', 'No API credentials have been created.'));
+    return;
+  }
+  credentials.forEach((credential) => {
+    const item = document.createElement('article');
+    item.className = 'org_item';
+    item.append(createElement(
+      'p',
+      'org_item_meta',
+      `Created ${formatDate(credential.created_at)} · expires ${formatDate(credential.expires_at)} · ${credential.active ? 'active' : 'revoked'}`
+    ));
+    if (credential.active) {
+      const revoke = createElement('button', 'btn_ghost btn_small', 'Revoke');
+      revoke.type = 'button';
+      revoke.addEventListener('click', async () => {
+        revoke.disabled = true;
+        try {
+          await callRpc('revocar_credencial_api', { p_credential_id: credential.credential_id });
+          await refreshApiCredentials();
+        } catch (error) {
+          setMessage(document.getElementById('apiMessage'), error.message || 'Could not revoke the API key.', true);
+          revoke.disabled = false;
+        }
+      });
+      item.append(revoke);
+    }
+    list.append(item);
+  });
+}
+
+function setupApiCredentials() {
+  document.getElementById('apiCredentialForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const permissions = [];
+    if (form.elements.campaigns.checked) permissions.push('campaigns:read');
+    if (form.elements.impact.checked) permissions.push('impact:read');
+    const expiresAt = new Date(`${form.elements.expires_at.value}T23:59:59`).toISOString();
+    const message = document.getElementById('apiMessage');
+    try {
+      const key = await callRpc('generar_credencial_api', {
+        p_permisos: permissions,
+        p_expira_en: expiresAt,
+      });
+      document.getElementById('apiKeyOnce').textContent = key;
+      document.getElementById('apiKeyOnce').hidden = false;
+      setMessage(message, 'Copy this key now. It cannot be retrieved again.');
+      form.reset();
+      await refreshApiCredentials();
+    } catch (error) {
+      setMessage(message, error.message || 'Could not create an API credential.', true);
+    }
+  });
+}
+
 function showFatalError(error) {
   document.body.hidden = false;
   document.getElementById('orgDashboardContent').hidden = true;
@@ -613,7 +770,7 @@ async function loadOrganizationDashboard() {
     return;
   }
 
-  const { data, error } = await db.rpc('ekaizen_get_org_context');
+  const { data, error } = await db.rpc('organizacion_contexto');
   if (error) throw error;
   if (!data) {
     window.location.replace('dashboard.html');
@@ -629,6 +786,12 @@ async function loadOrganizationDashboard() {
   setupRewardForm();
   setupStaffForm();
   setupVerification();
+  setupTransportDashboard();
+  setupFinancialInstitutionForm();
+  if (organization.role === 'owner') {
+    setupApiCredentials();
+    await refreshApiCredentials();
+  }
   setupLogout();
   await refreshDashboard();
   document.getElementById('orgDashboardContent').hidden = false;

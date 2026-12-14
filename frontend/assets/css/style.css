@@ -656,6 +656,26 @@ select.login_input{
     align-items: start;
 }
 
+.supplemental_dashboard{
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    margin-top: 1.5rem;
+}
+
+.wallet_value{
+    font-size: clamp(2rem, 4vw, 3rem);
+    overflow-wrap: anywhere;
+}
+
+#apiKeyOnce{
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+#apiKeyOnce[hidden]{
+    display: none;
+}
+
 .dash_col{
     display: flex;
     flex-direction: column;

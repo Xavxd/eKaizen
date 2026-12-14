@@ -1,41 +1,70 @@
-# Supabase organization dashboard setup
+# Supabase: esquema y operación
 
-The organization dashboard requires the migration in `migrations/20261210000000_organization_dashboard.sql`.
-Run it in the Supabase SQL Editor before testing the organization workflows. The browser app uses
-the RPC functions from that migration; the tables themselves have row-level security enabled and
-are not directly readable by client roles.
+Ejecuta todas las migraciones de `migrations/` en orden ascendente, incluyendo primero la
+migración histórica `20261210000000_organization_dashboard.sql`. La última migración convierte
+las organizaciones, campañas, recompensas, actividades y canjes existentes y después elimina las
+tablas `ekaizen_*`. Haz una copia de seguridad antes de aplicar cambios a un proyecto con datos.
 
-## Organization onboarding
+## Reglas del modelo de organizaciones
 
-1. Submit an organization access request through the organization form.
-2. In the Supabase Table Editor, review `public.ekaizen_organizations` and change the request's
-   `status` from `pending` to `approved`.
-3. The contact must create or sign in to a regular eKaizen account using the same, email-confirmed
-   address. The first successful sign-in claims the organization as its owner.
-4. The owner can invite staff from the organization dashboard. Invited staff receive a Supabase
-   sign-in link and must use the invited email address. Invitations expire after seven days.
+- **Identidad:** `actor.id` es el supertipo. `usuario` referencia `actor` y `auth.users`; un trigger
+  `AFTER INSERT` en `auth.users` crea ambas filas con metadatos de nombre, apellidos y teléfono.
+  Los triggers de inserción en `usuario` y `organizacion` comprueban `actor_tipo`.
+- **Especialización disjunta:** `organizacion.tipo` tiene `UNIQUE (actor_id, tipo)`. Cada subtipo
+  fija su propio tipo con `CHECK` y usa FK compuesta `(organizacion_id, tipo)`; una organización no
+  puede insertarse en una tabla de subtipo de otro tipo.
+- **Especialización total:** un constraint trigger `DEFERRABLE INITIALLY DEFERRED` comprueba al
+  confirmar la transacción que cada organización tenga una fila de subtipo. La solicitud RPC crea
+  supertipo y subtipo dentro de la misma transacción.
+- **Puntos:** el saldo es `SUM(transaccion_puntos.puntos)`. `ganancia` exige transacción positiva,
+  `gasto` exige puntos negativos y `ajuste` describe compensaciones/reembolsos.
+- **Concurrencia:** `reclamar_recompensa` bloquea la fila del usuario y la recompensa con
+  `FOR UPDATE`, y actualiza stock, canje y gasto en la misma transacción. La cancelación emite una
+  transacción positiva compensatoria.
+- **Movilidad y monedero:** iniciar/agregar/cerrar viaje y recargar/pagar son RPC. Los pagos son
+  simulados, actualizan `monedero.saldo` y registran el movimiento atómicamente. No existe
+  integración con una pasarela financiera real.
+- **Bitácora:** triggers registran cambios en canjes, credenciales API y aprobación de organizaciones.
 
-Approval is intentionally a Supabase-admin task; no public client function can approve an
-organization or assign an owner.
+`org_members` conserva roles e invitaciones; `codigo_actividad` es el código temporal de
+verificación; `canje.token` y `canje.verificado_por` conservan el código QR y quién lo validó.
 
-## Activity verification and points
+## Solicitudes y administración de organizaciones
 
-Activity codes are issued by `ekaizen_issue_activity_code`, expire after five minutes, and are
-revoked when a replacement is issued. An eligible organization's operator verifies the code with
-`ekaizen_verify_activity_code`; verification is single-use and writes the points ledger in the same
-database transaction.
+El formulario actual continúa llamando a `ekaizen_submit_organization_request`; la función inserta
+en `organizacion` y en la tabla de subtipo apropiada, sin guardar los atributos tipados en JSONB.
+Para aprobar una solicitud, un administrador cambia `organizacion.estado` a `aprobada` en Supabase.
+El propietario accede al dashboard con una cuenta confirmada cuyo correo coincida con
+`email_contacto`. Las invitaciones de personal vencen en siete días.
 
-The migration seeds starter awards of 10 points for recycling, 5 for public transport, and 15 for
-campaign activities. Adjust `public.ekaizen_activity_rules` in the Supabase SQL Editor to change
-those values or which organization types can verify each activity.
+## Códigos, acciones y canjes
 
-Camera scanning uses the browser's `BarcodeDetector` API and requires HTTPS or localhost. The
-dashboard also accepts a copied activity code or QR payload when camera scanning is unavailable.
+- `emitir_codigo_actividad` genera códigos de cinco minutos.
+- `verify_activity_code` consume el código, crea `accion_sostenible`, el subtipo y `ganancia` en una
+  sola transacción. El formulario de reciclaje envía kg, material y piezas.
+- `reclamar_recompensa` descuenta puntos y stock, crea un `canje` con token y guarda `gasto`.
+- `cancelar_canje` marca el canje y crea una transacción de puntos positiva como reembolso.
+- Los primeros valores son 10 por kg reciclado, 5 por viaje sostenible y 15 por campaña.
 
-## Reward redemption
+## API abierta
 
-Members can claim an active partner reward from the personal dashboard. The server checks the
-current balance and deducts the points when issuing a one-use QR/code. The code remains valid until
-the member cancels it or staff from that same organization verifies it. Cancelling an unused code
-refunds its points; a redeemed code cannot be reused or refunded. Organization owners, admins, and
-operators can scan the reward QR or enter its `RDM-` code in the organization dashboard.
+La función `generar_credencial_api` crea una clave con aleatoriedad criptográfica y devuelve el
+texto secreto una sola vez. `api_credencial` conserva solo su hash SHA-256. El propietario puede
+revocar o listar metadatos de claves, pero nunca volver a leer el secreto.
+
+Despliega la función:
+
+```sh
+supabase functions deploy open-api
+```
+
+Configura `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` como secretos del runtime de Edge Functions,
+nunca en el sitio web. La función expone `GET /campaigns` y `GET /impact`, valida la clave recibida
+en `x-api-key`, su vigencia, que la organización esté aprobada y el permiso específico del endpoint.
+
+## Validación y evidencia
+
+`evidencia_parcial3.sql` contiene la consulta de inventario de tablas, la comprobación de subtipo,
+el test de FK cruzada y consultas para comparar la suma de puntos con el saldo. Para probar ida y
+vuelta, usa una cuenta de prueba y ejecuta el flujo registro → verificación de reciclaje → canje →
+cancelación; luego vuelve a ejecutar las consultas del archivo.

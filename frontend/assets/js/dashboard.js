@@ -13,7 +13,7 @@ async function loadDashboard() {
   }
 
   const { data: organizationContext, error: contextError } =
-    await db.rpc('ekaizen_get_org_context');
+    await db.rpc('organizacion_contexto');
   if (contextError) {
     console.error('Could not determine the account dashboard.', contextError);
     window.location.replace('index.html');
@@ -65,6 +65,7 @@ function initDashboard(user) {
   });
 
   setupRewardRedemptions();
+  setupWallet();
   void loadMemberData();
   setupCodes(user);
 }
@@ -73,25 +74,179 @@ async function loadMemberData() {
   const pointsValue = document.getElementById('pointsValue');
   const status = document.getElementById('rewardsStatus');
   try {
-    const [pointsResult, rewardsResult, redemptionsResult] = await Promise.all([
-      db.rpc('ekaizen_get_my_points'),
-      db.rpc('ekaizen_list_available_rewards'),
-      db.rpc('ekaizen_list_my_redemptions'),
+    const [
+      pointsResult,
+      rewardsResult,
+      redemptionsResult,
+      walletResult,
+      cardsResult,
+      tripsResult,
+      movementsResult,
+      institutionsResult,
+      pointHistoryResult,
+    ] = await Promise.all([
+      db.rpc('obtener_mis_puntos'),
+      db.rpc('listar_recompensas_disponibles'),
+      db.rpc('listar_mis_canjes'),
+      db.rpc('puntos_rpc_monedero'),
+      db.rpc('listar_mis_ecocards'),
+      db.rpc('listar_mis_viajes'),
+      db.rpc('listar_mis_movimientos'),
+      db.rpc('listar_instituciones_financieras'),
+      db.rpc('historial_puntos'),
     ]);
     if (pointsResult.error) throw pointsResult.error;
     if (rewardsResult.error) throw rewardsResult.error;
     if (redemptionsResult.error) throw redemptionsResult.error;
+    if (walletResult.error) throw walletResult.error;
+    if (cardsResult.error) throw cardsResult.error;
+    if (tripsResult.error) throw tripsResult.error;
+    if (movementsResult.error) throw movementsResult.error;
+    if (institutionsResult.error) throw institutionsResult.error;
+    if (pointHistoryResult.error) throw pointHistoryResult.error;
 
     const points = Number(pointsResult.data) || 0;
     pointsValue.textContent = points.toLocaleString('en-US');
     renderRewards(rewardsResult.data || [], points);
     renderRedemptions(redemptionsResult.data || []);
+    document.getElementById('walletValue').textContent =
+      `${Number(walletResult.data || 0).toFixed(2)} MXN`;
+    renderWalletData({
+      cards: cardsResult.data || [],
+      trips: tripsResult.data || [],
+      movements: movementsResult.data || [],
+      institutions: institutionsResult.data || [],
+      pointHistory: pointHistoryResult.data || [],
+    });
     return true;
   } catch (error) {
     console.error('Could not load points and rewards.', error);
     status.textContent = 'Could not load points or rewards. Please refresh and try again.';
     return false;
   }
+}
+
+function renderSimpleHistory(targetId, rows, emptyMessage, formatRow) {
+  const list = document.getElementById(targetId);
+  list.replaceChildren();
+  if (!rows.length) {
+    list.append(el('p', 'org_item_meta', emptyMessage));
+    return;
+  }
+  rows.forEach((row) => {
+    const item = document.createElement('article');
+    item.className = 'org_item';
+    item.append(el('p', 'org_item_meta', formatRow(row)));
+    list.append(item);
+  });
+}
+
+function renderWalletData({ cards, trips, movements, institutions, pointHistory }) {
+  renderSimpleHistory(
+    'ecoCardList',
+    cards,
+    'No EcoCards have been issued.',
+    (card) => `${card.numero_serie} · ${card.estado} · ID ${card.ecocard_id}`
+  );
+  renderSimpleHistory(
+    'tripHistoryList',
+    trips,
+    'No trips have been recorded.',
+    (trip) => `${new Date(trip.inicio).toLocaleString()} · ${trip.fin ? 'closed' : 'in progress'} · ${trip.tramos} segments · ${trip.es_sostenible ? 'sustainable' : 'not rated'} · ${trip.viaje_id}`
+  );
+  renderSimpleHistory(
+    'pointsHistoryList',
+    pointHistory,
+    'No point transactions yet.',
+    (transaction) => `${new Date(transaction.fecha).toLocaleString()} · ${transaction.puntos > 0 ? '+' : ''}${transaction.puntos} pts · ${transaction.tipo} · ${transaction.descripcion}`
+  );
+  renderSimpleHistory(
+    'walletHistoryList',
+    movements,
+    'No wallet transactions yet.',
+    (movement) => `${new Date(movement.fecha).toLocaleString()} · ${Number(movement.monto).toFixed(2)} MXN · ${movement.tipo} · ${movement.detalle}`
+  );
+
+  const select = document.getElementById('topupInstitution');
+  const selected = select.value;
+  select.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = institutions.length
+    ? 'Select an institution'
+    : 'No approved financial institutions';
+  select.append(placeholder);
+  institutions.forEach((institution) => {
+    const option = document.createElement('option');
+    option.value = institution.institucion_id;
+    option.textContent = institution.nombre;
+    select.append(option);
+  });
+  if (institutions.some((institution) => institution.institucion_id === selected)) {
+    select.value = selected;
+  }
+}
+
+function setupWallet() {
+  document.getElementById('requestEcoCard').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    const message = document.getElementById('walletMessage');
+    try {
+      await db.rpc('solicitar_ecocard').then(({ error }) => {
+        if (error) throw error;
+      });
+      await loadMemberData();
+      message.textContent = 'EcoCard issued.';
+    } catch (error) {
+      console.error('Could not issue EcoCard.', error);
+      message.textContent = error.message || 'Could not issue an EcoCard.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById('walletTopupForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const message = document.getElementById('walletMessage');
+    try {
+      const { error } = await db.rpc('recargar_monedero', {
+        p_monto: Number(form.elements.amount.value),
+        p_institucion_id: form.elements.institution_id.value,
+        p_metodo_pago: form.elements.method.value,
+        p_referencia_externa: null,
+      });
+      if (error) throw error;
+      form.reset();
+      await loadMemberData();
+      message.textContent = 'Simulated top-up completed.';
+    } catch (error) {
+      console.error('Could not top up wallet.', error);
+      message.textContent = error.message || 'Could not complete the simulated top-up.';
+    }
+  });
+
+  document.getElementById('tripPaymentForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const message = document.getElementById('walletMessage');
+    try {
+      const { error } = await db.rpc('pagar_tramo', {
+        p_ecocard_id: form.elements.ecocard_id.value.trim(),
+        p_viaje_id: form.elements.trip_id.value.trim(),
+        p_tramo_orden: Number(form.elements.segment_order.value),
+        p_monto: Number(form.elements.amount.value),
+      });
+      if (error) throw error;
+      form.reset();
+      await loadMemberData();
+      message.textContent = 'Simulated fare paid.';
+    } catch (error) {
+      console.error('Could not pay transit fare.', error);
+      message.textContent = error.message || 'Could not pay this fare.';
+    }
+  });
 }
 
 function renderRewards(rewards, points) {
@@ -232,7 +387,7 @@ async function cancelRedemption(redemption, button) {
   button.disabled = true;
   const status = document.getElementById('rewardsStatus');
   try {
-    const { data, error } = await db.rpc('ekaizen_cancel_reward_redemption', {
+    const { data, error } = await db.rpc('cancelar_canje', {
       p_redemption_id: redemption.redemption_id,
     });
     if (error) throw error;
@@ -264,7 +419,7 @@ async function claimReward(reward, button) {
   status.textContent = 'Claiming reward...';
   let redemption;
   try {
-    const { data, error } = await db.rpc('ekaizen_claim_reward', { p_reward_id: reward.reward_id });
+    const { data, error } = await db.rpc('reclamar_recompensa', { p_reward_id: reward.reward_id });
     if (error) throw error;
     if (!data?.code || data.pointsRemaining === undefined) {
       throw new Error('The server returned an invalid reward redemption.');
@@ -385,7 +540,7 @@ function setupCodes(user) {
     timerId = null;
 
     try {
-      const { data, error } = await db.rpc('ekaizen_issue_activity_code', {
+      const { data, error } = await db.rpc('emitir_codigo_actividad', {
         p_activity_type: activityType,
       });
       if (error) throw error;
