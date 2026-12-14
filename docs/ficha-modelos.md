@@ -8,7 +8,7 @@ organiza esos datos en tablas relacionadas.
 
 **Convenciones:** PK = clave primaria · FK = clave foránea
 
-## 1. Modelo entidad-relación
+## 1. Modelo entidad-relación extendido
 
 Representa entidades, atributos, relaciones y cardinalidades del sistema, incluyendo usuarios,
 organizaciones, acciones sostenibles, movilidad, puntos y recompensas.
