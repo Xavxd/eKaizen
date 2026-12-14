@@ -182,6 +182,7 @@ ejecuta directamente desde los archivos estáticos.
 
 ## Documentación adicional
 
+- [Ficha de los modelos de datos](./docs/ficha-modelos.md)
 - [Configuración del dashboard y flujos de Supabase](./supabase/README.md)
 - [Sitio eKaizen publicado](https://xavxd.github.io/eKaizen/)
 
