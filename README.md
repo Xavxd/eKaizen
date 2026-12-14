@@ -14,11 +14,11 @@ navegador se conecta directamente a Supabase para autenticación y datos:
 
 ```mermaid
 flowchart LR
-    Browser["Navegador<br/>HTML · CSS · JavaScript"] -->|descarga archivos estáticos| Pages["GitHub Pages"]
-    Browser -->|Supabase JS SDK| Auth["Supabase Auth"]
-    Browser -->|db.rpc(...)| RPC["Funciones RPC de PostgreSQL"]
+    Browser["Navegador<br/>HTML · CSS · JavaScript"] -->|"descarga archivos estáticos"| Pages["GitHub Pages"]
+    Browser -->|"Supabase JS SDK"| Auth["Supabase Auth"]
+    Browser -->|"db.rpc()"| RPC["Funciones RPC de PostgreSQL"]
     RPC --> DB["Base de datos Supabase<br/>PostgreSQL + RLS"]
-    Auth -->|identidad y sesión| RPC
+    Auth -->|"identidad y sesión"| RPC
 ```
 
 El frontend envía las operaciones de negocio mediante funciones PostgreSQL invocadas con
